@@ -36,6 +36,7 @@ public class readClient {
         private final String contact;
         private final String email;
         private final String address;
+        private final int isActive;
 
         public ClientRecord(int id,
                             String name,
@@ -44,7 +45,8 @@ public class readClient {
                             String region,
                             String contact,
                             String email,
-                            String address) {
+                            String address,
+                            int isActive) {
             this.id = id;
             this.name = name;
             this.type = type;
@@ -53,6 +55,7 @@ public class readClient {
             this.contact = contact;
             this.email = email;
             this.address = address;
+            this.isActive = isActive;
         }
 
         public int getId() {
@@ -86,6 +89,10 @@ public class readClient {
         public String getAddress() {
             return address;
         }
+
+        public int getIsActive() {
+            return isActive;
+        }
     }
 
     public List<ClientRecord> fetchClients(String searchTerm) throws SQLException {
@@ -94,7 +101,7 @@ public class readClient {
 
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT c.clientID, c.name, c.contactNumber, c.email, c.address, ");
-        sql.append("ct.clientTypeName, ci.cityName, r.regionName ");
+        sql.append("c.isActive, ct.clientTypeName, ci.cityName, r.regionName ");
         sql.append("FROM Clients c ");
         sql.append("INNER JOIN ClientTypes ct ON c.clientTypeID = ct.clientTypeID ");
         sql.append("INNER JOIN City ci ON c.cityID = ci.cityID ");
@@ -102,7 +109,7 @@ public class readClient {
         if (hasFilter) {
             sql.append("WHERE c.name LIKE ? OR ct.clientTypeName LIKE ? OR ci.cityName LIKE ?");
         }
-        sql.append("ORDER BY c.clientID DESC");
+        sql.append("ORDER BY c.clientID ASC");
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -125,7 +132,8 @@ public class readClient {
                         rs.getString("regionName"),
                         rs.getString("contactNumber"),
                         rs.getString("email"),
-                        rs.getString("address")
+                        rs.getString("address"),
+                        rs.getInt("isActive")
                     ));
                 }
                 return clients;

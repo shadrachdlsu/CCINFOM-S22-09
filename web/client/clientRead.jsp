@@ -244,7 +244,7 @@
                     <h1>Client roster</h1>
                     <p class="muted">Sorted list of every registered client with quick filtering.</p>
                 </div>
-                <form method="get" action="read.jsp">
+                <form method="get" action="clientRead.jsp">
                     <input type="search" name="q" placeholder="Search by name, type, or city" value="<%= esc(trimmedSearch) %>">
                     <button type="submit">Search</button>
                 </form>
@@ -261,6 +261,7 @@
                             <th>Contact</th>
                             <th>Email</th>
                             <th>Address</th>
+                            <th>isActive</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -279,6 +280,7 @@
                                     String address = fallback(record.getAddress());
                                     String name = fallback(record.getName());
                                     String type = fallback(record.getType());
+                                    String activeFlag = String.valueOf(record.getIsActive());
                         %>
                                     <tr>
                                         <td data-label="ID"><%= esc(String.valueOf(record.getId())) %></td>
@@ -288,6 +290,7 @@
                                         <td data-label="Contact"><%= esc(contact) %></td>
                                         <td data-label="Email"><%= esc(email) %></td>
                                         <td data-label="Address"><%= esc(address) %></td>
+                                        <td data-label="isActive"><%= esc(activeFlag) %></td>
                                     </tr>
                         <%
                                 }

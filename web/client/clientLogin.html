@@ -141,8 +141,8 @@
 
             <label for="clientId">Client ID</label>
             <input type="number" id="clientId" placeholder="e.g. 1023">
-            <p class="note">Client mode requires a valid ID.</p>
-            <p class="error" id="errorMsg">Client ID is required for client view.</p>
+            <p class="note">Client mode requires an active ID (status 1).</p>
+            <p class="error" id="errorMsg"></p>
 
             <div class="buttons">
                 <button type="button" class="primary" id="clientViewBtn">Client View</button>
@@ -157,15 +157,53 @@
                 const adminBtn = document.getElementById('adminBtn');
                 const errorMsg = document.getElementById('errorMsg');
 
-                function goToClientView() {
+                const originalButtonText = clientViewBtn.textContent;
+
+                function showError(message) {
+                    errorMsg.textContent = message;
+                    errorMsg.style.display = 'block';
+                }
+
+                function clearError() {
+                    if (errorMsg.style.display === 'block') {
+                        errorMsg.style.display = 'none';
+                        errorMsg.textContent = '';
+                    }
+                }
+
+                async function goToClientView() {
                     const id = clientIdInput.value.trim();
                     if (!id) {
-                        errorMsg.style.display = 'block';
+                        showError('Client ID is required for client view.');
                         clientIdInput.focus();
                         return;
                     }
-                    sessionStorage.setItem('clientId', id);
-                    window.location.href = 'clientView.html';
+
+                    clientViewBtn.disabled = true;
+                    clientViewBtn.textContent = 'Checking...';
+                    clearError();
+
+                    try {
+                        const response = await fetch(`clientView.jsp?clientID=${encodeURIComponent(id)}&mode=validate`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Server error');
+                        }
+
+                        const payload = await response.json();
+                        if (payload.valid) {
+                            window.location.href = `clientViewCrops.jsp?clientID=${encodeURIComponent(id)}`;
+                        } else {
+                            showError(payload.error || 'Client ID is invalid or inactive.');
+                        }
+                    } catch (err) {
+                        showError('Unable to verify client ID. Please try again.');
+                    } finally {
+                        clientViewBtn.disabled = false;
+                        clientViewBtn.textContent = originalButtonText;
+                    }
                 }
 
                 clientViewBtn.addEventListener('click', goToClientView);
@@ -174,16 +212,12 @@
                     if (event.key === 'Enter') {
                         event.preventDefault();
                         goToClientView();
-                    } else if (errorMsg.style.display === 'block') {
-                        errorMsg.style.display = 'none';
+                    } else {
+                        clearError();
                     }
                 });
 
-                clientIdInput.addEventListener('input', function () {
-                    if (errorMsg.style.display === 'block' && clientIdInput.value.trim().length > 0) {
-                        errorMsg.style.display = 'none';
-                    }
-                });
+                clientIdInput.addEventListener('input', clearError);
 
                 adminBtn.addEventListener('click', function () {
                     window.location.href = 'clientAdminView.html';
