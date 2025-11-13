@@ -1,6 +1,6 @@
 <%-- 
-    Document   : addcrop
-    Created on : Nov 10, 2025, 10:11:23 PM
+    Document   : clientView
+    Created on : Nov 13, 2025, 11:00:35 PM
     Author     : shadr
 --%>
 
@@ -9,10 +9,9 @@
 <html>
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Add crop</title>
+        <title>JSP Page</title>
     </head>
     <body>
-        <h1>Registered successfully!<h1>
-        <h1>Registered failed!<h1>
+        <h1>Hello World!</h1>
     </body>
 </html>

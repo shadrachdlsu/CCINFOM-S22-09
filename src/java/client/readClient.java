@@ -100,7 +100,7 @@ public class readClient {
         sql.append("INNER JOIN City ci ON c.cityID = ci.cityID ");
         sql.append("LEFT JOIN Region r ON ci.regionID = r.regionID ");
         if (hasFilter) {
-            sql.append("WHERE c.name LIKE ? OR ct.clientTypeName LIKE ? OR ci.cityName LIKE ? ");
+            sql.append("WHERE c.name LIKE ? OR ct.clientTypeName LIKE ? OR ci.cityName LIKE ?");
         }
         sql.append("ORDER BY c.clientID DESC");
 
