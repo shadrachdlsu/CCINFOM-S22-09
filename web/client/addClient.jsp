@@ -117,7 +117,7 @@
     <br><br>
     
 
-    <!-- 🔹 City dropdown -->
+
     <label for="cityID">City:</label><br>
     <select id="cityID" name="cityID" required>
         <%
