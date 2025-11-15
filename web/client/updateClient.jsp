@@ -36,10 +36,10 @@
     String selectedRegionID = request.getParameter("regionID");
     String selectedCityID   = request.getParameter("cityID");
     String selectedClientTypeID = request.getParameter("clientTypeID");
-    String selectedIsActive = request.getParameter("isActive");
+    String selectedStatus = request.getParameter("status");
 
-    if (selectedIsActive == null || selectedIsActive.trim().isEmpty()) {
-        selectedIsActive = "1";
+    if (selectedStatus == null || selectedStatus.trim().isEmpty()) {
+        selectedStatus = "1";
     }
 
     updateClient clientRecord = null;
@@ -57,7 +57,7 @@
                     selectedRegionID = String.valueOf(clientRecord.regionID);
                     selectedCityID = String.valueOf(clientRecord.cityID);
                     selectedClientTypeID = String.valueOf(clientRecord.clientTypeID);
-                    selectedIsActive = String.valueOf(clientRecord.isActive);
+                    selectedStatus = String.valueOf(clientRecord.status);
                     message = "Client loaded.";
                 } else {
                     message = "Client not found.";
@@ -80,8 +80,8 @@
             clientRecord.contactNumber = request.getParameter("contactNumber");
             clientRecord.email = request.getParameter("email");
             clientRecord.address = request.getParameter("address");
-            Integer parsedIsActive = parseIntOrNull(selectedIsActive);
-            clientRecord.isActive = parsedIsActive != null ? parsedIsActive : 1;
+            Integer parsedStatus = parseIntOrNull(selectedStatus);
+            clientRecord.status = parsedStatus != null ? parsedStatus : 1;
 
             showEditor = true;
 
@@ -94,7 +94,7 @@
                             selectedRegionID = String.valueOf(clientRecord.regionID);
                             selectedCityID = String.valueOf(clientRecord.cityID);
                             selectedClientTypeID = String.valueOf(clientRecord.clientTypeID);
-                            selectedIsActive = String.valueOf(clientRecord.isActive);
+                            selectedStatus = String.valueOf(clientRecord.status);
                         }
                     } else {
                         message = "No changes were saved. Please verify your input.";
@@ -263,10 +263,10 @@
             <label for="address">Address:</label><br>
             <textarea id="address" name="address" rows="3" cols="30"><%= esc(clientRecord.address != null ? clientRecord.address : "") %></textarea><br><br>
 
-            <label for="isActive">Active flag:</label><br>
-            <select id="isActive" name="isActive">
-                <option value="1" <%= "1".equals(selectedIsActive) ? "selected" : "" %>>Active (1)</option>
-                <option value="0" <%= "0".equals(selectedIsActive) ? "selected" : "" %>>Inactive (0)</option>
+            <label for="status">Status flag:</label><br>
+            <select id="status" name="status">
+                <option value="1" <%= "1".equals(selectedStatus) ? "selected" : "" %>>Active (1)</option>
+                <option value="0" <%= "0".equals(selectedStatus) ? "selected" : "" %>>Inactive (0)</option>
             </select>
             <p>Set the flag to 0 to deactivate access without deleting the record.</p>
 

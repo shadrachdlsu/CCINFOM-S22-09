@@ -5,11 +5,10 @@ import java.sql.*;
 
 public class addfarmer {
     
-    // NOTE: The name field in the class should be 'name' for consistency 
-    // with the database, not 'farmerName'.
+
     public int farmerID;
     public int cityID;              
-    public String name;             // Changed from farmerName
+    public String name;             
     public String contactNumber;    
     public String email;
     public String address;
@@ -18,32 +17,7 @@ public class addfarmer {
     // Default Constructor (now empty and correct)
     public addfarmer() {}
 
-    // ------------------------------------------------------------------
-    // 🛑 The main method must be outside the constructor!
-    // This method is for testing the database insert functionality.
-    // ------------------------------------------------------------------
-    public static void main(String[] args) {
-        
-        // 1. Create an instance of the addfarmer class
-        addfarmer newFarmer = new addfarmer();
 
-        // 2. Set the data you want to insert
-        newFarmer.cityID = 1;      // Ensure cityID 1 exists in your City table
-        newFarmer.name = "Test Farmer"; // Use the 'name' field
-        newFarmer.contactNumber = "09123456789";
-        newFarmer.email = "test@farm.com";
-        newFarmer.address = "123 Test Street";
-
-        // 3. Call the registration method
-        int result = newFarmer.register_farmer();
-
-        if (result > 0) {
-            System.out.println("Farmer registered successfully!");
-        } else {
-            System.out.println("Farmer registration failed.");
-        }
-    }
-    
     // ------------------------------------------------------------------
     // The corrected method for database interaction
     // ------------------------------------------------------------------
@@ -63,11 +37,7 @@ public class addfarmer {
             conn = DriverManager.getConnection(url, user, password);
             System.out.println("Connection Successful");
             
-            // ------------------------------------------------------------------------
-            // 🛑 FIX 1 & 2: Delete manual ID calculation block (MAX+1)
-            // It is unsafe and unnecessary since farmerID is AUTO_INCREMENT.
-            // ------------------------------------------------------------------------
-            
+
             // 2. Define and Prepare the INSERT Statement
             String sql = "INSERT INTO Farmer (cityID, name, contactNumber, email, address, status) VALUES (?, ?, ?, ?, ?, ?)";
             PreparedStatement pstmt = conn.prepareStatement(sql);

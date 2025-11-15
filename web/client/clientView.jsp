@@ -68,7 +68,7 @@
     if (error == null && clientId != null) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            String sql = "SELECT c.clientID, c.name, c.contactNumber, c.email, c.address, c.isActive, "
+            String sql = "SELECT c.clientID, c.name, c.contactNumber, c.email, c.address, c.status, "
                        + "ct.clientTypeName, ci.cityName, r.regionName "
                        + "FROM Clients c "
                        + "INNER JOIN ClientTypes ct ON c.clientTypeID = ct.clientTypeID "
@@ -92,7 +92,7 @@
                         email = rs.getString("email");
                         address = rs.getString("address");
                         location = formatLocation(rs.getString("cityName"), rs.getString("regionName"));
-                        active = rs.getInt("isActive") == 1;
+                        active = rs.getInt("status") == 1;
                         activeLabel = active ? "Active" : "Inactive";
                     } else {
                         error = "Client not found.";
@@ -326,7 +326,7 @@
                         <dt>Type</dt>
                         <dd><%= esc(type) %></dd>
 
-                        <dt>isActive flag</dt>
+                        <dt>Status flag</dt>
                         <dd>
                             <span class="status <%= active ? "" : "inactive" %>">
                                 <%= esc(activeLabel) %>

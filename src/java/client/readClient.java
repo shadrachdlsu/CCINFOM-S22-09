@@ -36,7 +36,7 @@ public class readClient {
         private final String contact;
         private final String email;
         private final String address;
-        private final int isActive;
+        private final int status;
 
         public ClientRecord(int id,
                             String name,
@@ -46,7 +46,7 @@ public class readClient {
                             String contact,
                             String email,
                             String address,
-                            int isActive) {
+                            int status) {
             this.id = id;
             this.name = name;
             this.type = type;
@@ -55,7 +55,7 @@ public class readClient {
             this.contact = contact;
             this.email = email;
             this.address = address;
-            this.isActive = isActive;
+            this.status = status;
         }
 
         public int getId() {
@@ -90,18 +90,27 @@ public class readClient {
             return address;
         }
 
-        public int getIsActive() {
-            return isActive;
+        public int getStatus() {
+            return status;
         }
     }
 
     public List<ClientRecord> fetchClients(String searchTerm) throws SQLException {
-        String trimmed = (searchTerm != null) ? searchTerm.trim() : "";
+        
+        
+        String trimmed;
+        if (searchTerm != null) {
+            trimmed = searchTerm.trim();
+        } else {
+            trimmed = "";
+        }
+        
+        
         boolean hasFilter = !trimmed.isEmpty();
 
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT c.clientID, c.name, c.contactNumber, c.email, c.address, ");
-        sql.append("c.isActive, ct.clientTypeName, ci.cityName, r.regionName ");
+        sql.append("c.status, ct.clientTypeName, ci.cityName, r.regionName ");
         sql.append("FROM Clients c ");
         sql.append("INNER JOIN ClientTypes ct ON c.clientTypeID = ct.clientTypeID ");
         sql.append("INNER JOIN City ci ON c.cityID = ci.cityID ");
@@ -133,7 +142,7 @@ public class readClient {
                         rs.getString("contactNumber"),
                         rs.getString("email"),
                         rs.getString("address"),
-                        rs.getInt("isActive")
+                        rs.getInt("status")
                     ));
                 }
                 return clients;

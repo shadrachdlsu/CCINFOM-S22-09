@@ -24,7 +24,7 @@ public class updateClient {
     public int clientTypeID;
     public int cityID;
     public int regionID;
-    public int isActive;
+    public int status;
     public String name;
     public String contactNumber;
     public String email;
@@ -32,7 +32,7 @@ public class updateClient {
 
     public boolean load(int id) throws SQLException {
         String sql = "SELECT c.clientID, c.clientTypeID, c.cityID, c.name, c.contactNumber, c.email, c.address, "
-                   + "c.isActive, ci.regionID "
+                   + "c.status, ci.regionID "
                    + "FROM Clients c "
                    + "INNER JOIN City ci ON c.cityID = ci.cityID "
                    + "WHERE c.clientID = ?";
@@ -52,7 +52,7 @@ public class updateClient {
                     this.contactNumber = rs.getString("contactNumber");
                     this.email = rs.getString("email");
                     this.address = rs.getString("address");
-                    this.isActive = rs.getInt("isActive");
+                    this.status = rs.getInt("status");
                     return true;
                 }
             }
@@ -63,7 +63,7 @@ public class updateClient {
 
     public int update() throws SQLException {
         String sql = "UPDATE Clients SET clientTypeID = ?, cityID = ?, name = ?, "
-                   + "contactNumber = ?, email = ?, address = ?, isActive = ? "
+                   + "contactNumber = ?, email = ?, address = ?, status = ? "
                    + "WHERE clientID = ?";
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
@@ -75,7 +75,7 @@ public class updateClient {
             ps.setString(4, this.contactNumber);
             ps.setString(5, this.email);
             ps.setString(6, this.address);
-            ps.setInt(7, this.isActive);
+            ps.setInt(7, this.status);
             ps.setInt(8, this.clientID);
 
             return ps.executeUpdate();

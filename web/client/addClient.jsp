@@ -36,7 +36,7 @@
             }
 
         } catch (Exception e) {
-            message = "⚠ Error: " + e.getMessage();
+            message = "Error: " + e.getMessage();
         }
     }
 %>
@@ -82,7 +82,7 @@
         %>
     </select>
     <br><br>
-    <!-- 🔹 Region dropdown -->
+    <!-- Region dropdown -->
     <label for="regionID">Region:</label><br>
     <select id="regionID" name="regionID" onchange="this.form.submit()">
         <%

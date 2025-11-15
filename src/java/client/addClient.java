@@ -11,6 +11,7 @@ public class addClient {
     public String contactNumber;
     public String email;
     public String address;
+    public int status = 1;
 
     public addClient() {}
 
@@ -26,9 +27,9 @@ public class addClient {
             conn = DriverManager.getConnection(url, user, password);
             System.out.println("Connection Successful");
 
-            // 🔹 isActive is NOT included here; DB default (1) will be used
-            String sql = "INSERT INTO Clients (clientTypeID, cityID, name, contactNumber, email, address) " +
-                         "VALUES (?, ?, ?, ?, ?, ?)";
+
+            String sql = "INSERT INTO Clients (clientTypeID, cityID, name, contactNumber, email, address, status) " +
+                         "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
             PreparedStatement pstmt = conn.prepareStatement(sql);
 
@@ -38,6 +39,7 @@ public class addClient {
             pstmt.setString(4, this.contactNumber);
             pstmt.setString(5, this.email);
             pstmt.setString(6, this.address);
+            pstmt.setInt(7, this.status);
 
             rowsAffected = pstmt.executeUpdate();
             pstmt.close();

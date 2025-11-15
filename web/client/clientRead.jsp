@@ -261,7 +261,7 @@
                             <th>Contact</th>
                             <th>Email</th>
                             <th>Address</th>
-                            <th>isActive</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -280,7 +280,7 @@
                                     String address = fallback(record.getAddress());
                                     String name = fallback(record.getName());
                                     String type = fallback(record.getType());
-                                    String activeFlag = String.valueOf(record.getIsActive());
+                                    String statusFlag = String.valueOf(record.getStatus());
                         %>
                                     <tr>
                                         <td data-label="ID"><%= esc(String.valueOf(record.getId())) %></td>
@@ -290,7 +290,7 @@
                                         <td data-label="Contact"><%= esc(contact) %></td>
                                         <td data-label="Email"><%= esc(email) %></td>
                                         <td data-label="Address"><%= esc(address) %></td>
-                                        <td data-label="isActive"><%= esc(activeFlag) %></td>
+                                        <td data-label="Status"><%= esc(statusFlag) %></td>
                                     </tr>
                         <%
                                 }
