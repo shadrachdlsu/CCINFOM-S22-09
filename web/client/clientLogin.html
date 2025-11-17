@@ -141,6 +141,8 @@
 
             <label for="clientId">Client ID</label>
             <input type="number" id="clientId" placeholder="e.g. 1023">
+            <label for="password" style="margin-top: 1rem;">Password</label>
+            <input type="password" id="password" placeholder="password">
             <p class="note">Client mode requires an active ID (status 1).</p>
             <p class="error" id="errorMsg"></p>
 
@@ -153,6 +155,7 @@
         <script>
             (function () {
                 const clientIdInput = document.getElementById('clientId');
+                const passwordInput = document.getElementById('password');
                 const clientViewBtn = document.getElementById('clientViewBtn');
                 const adminBtn = document.getElementById('adminBtn');
                 const errorMsg = document.getElementById('errorMsg');
@@ -173,9 +176,15 @@
 
                 async function goToClientView() {
                     const id = clientIdInput.value.trim();
+                    const password = passwordInput.value.trim();
                     if (!id) {
                         showError('Client ID is required for client view.');
                         clientIdInput.focus();
+                        return;
+                    }
+                    if (password !== 'password') {
+                        showError('Password is incorrect.');
+                        passwordInput.focus();
                         return;
                     }
 
@@ -184,7 +193,7 @@
                     clearError();
 
                     try {
-                        const response = await fetch(`clientView.jsp?clientID=${encodeURIComponent(id)}&mode=validate`, {
+                        const response = await fetch(`clientValidate.jsp?clientID=${encodeURIComponent(id)}`, {
                             headers: { 'Accept': 'application/json' }
                         });
 
@@ -194,7 +203,7 @@
 
                         const payload = await response.json();
                         if (payload.valid) {
-                            window.location.href = `clientViewCrops.jsp?clientID=${encodeURIComponent(id)}`;
+                            window.location.href = `clientView.jsp?clientID=${encodeURIComponent(id)}`;
                         } else {
                             showError(payload.error || 'Client ID is invalid or inactive.');
                         }
@@ -217,6 +226,16 @@
                     }
                 });
 
+                passwordInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        goToClientView();
+                    } else {
+                        clearError();
+                    }
+                });
+
+                passwordInput.addEventListener('input', clearError);
                 clientIdInput.addEventListener('input', clearError);
 
                 adminBtn.addEventListener('click', function () {

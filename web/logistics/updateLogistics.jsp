@@ -87,17 +87,17 @@
             if ("update".equals(action)) {
                 try {
                     int result = record.update();
-                    if (result > 0) {
-                        message = "Logistics updated successfully.";
-                        if (record.load(id)) {
-                            selectedRegionID = String.valueOf(record.regionID);
-                            selectedCityID = String.valueOf(record.cityID);
-                            selectedVehicleTypeID = String.valueOf(record.vehicleTypeID);
-                            selectedStatus = String.valueOf(record.status);
+                        if (result > 0) {
+                            message = "Logistics updated successfully.";
+                            if (record.load(id)) {
+                                selectedRegionID = String.valueOf(record.regionID);
+                                selectedCityID = String.valueOf(record.cityID);
+                                selectedVehicleTypeID = String.valueOf(record.vehicleTypeID);
+                                selectedStatus = String.valueOf(record.status);
+                            }
+                        } else {
+                            message = "No changes were saved.<br>Please verify your input.";
                         }
-                    } else {
-                        message = "No changes were saved. Please verify your input.";
-                    }
                 } catch (Exception e) {
                     message = "Error updating logistics: " + e.getMessage();
                 }
@@ -271,8 +271,7 @@
                 <option value="1" <%= "1".equals(selectedStatus) ? "selected" : "" %>>Active (1)</option>
                 <option value="0" <%= "0".equals(selectedStatus) ? "selected" : "" %>>Inactive (0)</option>
             </select>
-            <p>Set the flag to 0 to deactivate access without deleting the record.</p>
-
+            <br>
             <button type="submit" onclick="document.getElementById('formAction').value='update';">Save Changes</button>
         </form>
         <script>
