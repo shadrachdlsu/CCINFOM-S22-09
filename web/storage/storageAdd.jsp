@@ -1,88 +1,45 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="client.addClient" %>
+<%@ page import="storage.addStorage" %>
 <%@ page import="java.sql.*" %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Add Client</title>
+    <title>Add Storage</title>
 </head>
 <body>
-
 <%
     String message = "";
     String action = request.getParameter("action");
     String selectedRegionID = request.getParameter("regionID");
     String selectedCityID   = request.getParameter("cityID");
-    String selectedClientTypeID = request.getParameter("clientTypeID");
 
     if ("save".equals(action)) {
         try {
-            addClient client = new addClient();
+            addStorage storage = new addStorage();
+            storage.cityID        = Integer.parseInt(selectedCityID);
+            storage.companyName   = request.getParameter("companyName");
+            storage.contactPerson = request.getParameter("contactPerson");
+            storage.contactNumber = request.getParameter("contactNumber");
+            storage.email         = request.getParameter("email");
+            storage.address       = request.getParameter("address");
 
-            client.clientTypeID  = Integer.parseInt(selectedClientTypeID);
-            client.cityID        = Integer.parseInt(selectedCityID);
-            client.name          = request.getParameter("name");
-            client.contactNumber = request.getParameter("contactNumber");
-            client.email         = request.getParameter("email");
-            client.address       = request.getParameter("address");
-
-            int result = client.register_client();
-
-            if (result > 0) {
-                message = "Client registered successfully!";
-            } else {
-                message = "Client registration failed. Please check your input or database.";
-            }
-
+            int result = storage.register_storage();
+            message = (result > 0) ? "Storage registered successfully!" :
+                                     "Storage registration failed. Please check your input or database.";
         } catch (Exception e) {
             message = "Error: " + e.getMessage();
         }
     }
 %>
 
-<h1>Add New Client</h1>
+<h1>Add New Storage</h1>
 
 <% if (message != null && !message.isEmpty()) { %>
     <p><strong><%= message %></strong></p>
 <% } %>
 
-<form method="post" action="addClient.jsp">
-
-    <!-- Client Type dropdown -->
-    <label for="clientTypeID">Client Type:</label><br>
-    <select id="clientTypeID" name="clientTypeID" required>
-        <%
-            try {
-                String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
-                String user = "root";
-                String password = "p@ssword";
-
-                Class.forName("com.mysql.cj.jdbc.Driver");
-                try (Connection conn = DriverManager.getConnection(url, user, password);
-                     PreparedStatement ps = conn.prepareStatement(
-                         "SELECT clientTypeID, clientTypeName FROM ClientTypes ORDER BY clientTypeName");
-                     ResultSet rs = ps.executeQuery()) {
-
-                    while (rs.next()) {
-                        int ctId = rs.getInt("clientTypeID");
-                        String ctName = rs.getString("clientTypeName");
-                        boolean sel = (selectedClientTypeID != null &&
-                                       selectedClientTypeID.equals(String.valueOf(ctId)));
-        %>
-                        <option value="<%= ctId %>" <%= sel ? "selected" : "" %>><%= ctName %></option>
-        <%
-                    }
-                }
-            } catch (Exception e) {
-        %>
-                <option disabled>Error loading client types</option>
-        <%
-            }
-        %>
-    </select>
-    <br><br>
-    <!-- Region dropdown -->
+<form method="post" action="storageAdd.jsp">
     <label for="regionID">Region:</label><br>
     <select id="regionID" name="regionID" onchange="this.form.submit()">
         <%
@@ -115,8 +72,6 @@
         %>
     </select>
     <br><br>
-    
-
 
     <label for="cityID">City:</label><br>
     <select id="cityID" name="cityID" required>
@@ -128,7 +83,6 @@
 
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 try (Connection conn = DriverManager.getConnection(url, user, password)) {
-
                     PreparedStatement ps;
                     if (selectedRegionID != null && !selectedRegionID.isEmpty()) {
                         ps = conn.prepareStatement(
@@ -161,8 +115,11 @@
     </select>
     <br><br>
 
-    <label for="name">Client Name:</label><br>
-    <input type="text" id="name" name="name" required><br><br>
+    <label for="companyName">Company Name:</label><br>
+    <input type="text" id="companyName" name="companyName" required><br><br>
+
+    <label for="contactPerson">Contact Person:</label><br>
+    <input type="text" id="contactPerson" name="contactPerson"><br><br>
 
     <label for="contactNumber">Contact Number:</label><br>
     <input type="text" id="contactNumber" name="contactNumber"><br><br>
@@ -173,8 +130,7 @@
     <label for="address">Address:</label><br>
     <textarea id="address" name="address" rows="3" cols="30"></textarea><br><br>
 
-    <!-- 🔹 Save button (action = save) -->
-    <button type="submit" name="action" value="save">Save Client</button>
+    <button type="submit" name="action" value="save">Save Storage</button>
 </form>
 
 </body>
