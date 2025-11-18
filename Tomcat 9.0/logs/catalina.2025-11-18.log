@@ -141,3 +141,15 @@
 18-Nov-2025 22:41:55.654 INFO [http-nio-8080-exec-32] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
 18-Nov-2025 22:42:01.842 INFO [http-nio-8080-exec-42] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] has started
 18-Nov-2025 22:42:01.960 INFO [http-nio-8080-exec-42] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
+18-Nov-2025 22:57:14.356 INFO [http-nio-8080-exec-55] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] has started
+18-Nov-2025 22:57:14.479 INFO [http-nio-8080-exec-55] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
+18-Nov-2025 23:01:01.867 INFO [http-nio-8080-exec-65] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:01:01.902 INFO [http-nio-8080-exec-58] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:01:01.905 WARNING [http-nio-8080-exec-58] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:01:02.009 INFO [http-nio-8080-exec-58] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [107] ms
+18-Nov-2025 23:01:02.011 INFO [http-nio-8080-exec-59] org.apache.catalina.util.LifecycleBase.start The start() method was called on component [StandardEngine[Catalina].StandardHost[localhost].StandardContext[/FarmerDB]] after start() had already been called. The second call will be ignored.
+18-Nov-2025 23:02:01.593 INFO [http-nio-8080-exec-66] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] has started
+18-Nov-2025 23:02:01.709 INFO [http-nio-8080-exec-66] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
+18-Nov-2025 23:02:16.496 INFO [http-nio-8080-exec-61] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] has started
+18-Nov-2025 23:02:16.599 INFO [http-nio-8080-exec-61] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
+18-Nov-2025 23:02:37.880 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.

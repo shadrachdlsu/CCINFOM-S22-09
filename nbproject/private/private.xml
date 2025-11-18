@@ -5,6 +5,21 @@
         <group>
             <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/index.html</file>
             <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/logistics/logisticsAdd.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/FarmerCheckout.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerAdd.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerAdminView.html</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerLogin.html</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerOrders.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerRead.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerValidate.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerView.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/updateClient.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/web/farmer/farmerViewSelf.jsp</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/src/java/farmer/addCrop.java</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/src/java/farmer/addFarmer.java</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/src/java/farmer/farmerValidator.java</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/src/java/farmer/updateFarmer.java</file>
+            <file>file:/C:/Users/Austin/Desktop/CCINFOM-S22-09/src/java/farmer/readFarmer.java</file>
         </group>
     </open-files>
 </project-private>
