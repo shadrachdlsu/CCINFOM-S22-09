@@ -1,14 +1,62 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package farmer;
+package crop;
 
-/**
- *
- * @author shadr
- */
-public class addcrop {
+import java.sql.*;
 
-    
+public class addCrop {
+
+    public int cropID;      // auto-increment in DB
+    public int cropTypeID;
+    public int cityID;
+    public String name;
+    public String contactNumber;
+    public String email;
+    public String address;
+    public int status = 1;
+
+    public addCrop() {}
+
+    public int register_crop() {
+        Connection conn = null;
+        int rowsAffected = 0;
+
+        try {
+            String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
+            String user = "root";
+            String password = "p@ssword";
+
+            conn = DriverManager.getConnection(url, user, password);
+            System.out.println("Connection Successful");
+
+
+            String sql = "INSERT INTO Crops (cropTypeID, cityID, name, contactNumber, email, address, status) " +
+                         "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+
+            pstmt.setInt(1, this.cropTypeID);
+            pstmt.setInt(2, this.cityID);
+            pstmt.setString(3, this.name);
+            pstmt.setString(4, this.contactNumber);
+            pstmt.setString(5, this.email);
+            pstmt.setString(6, this.address);
+            pstmt.setInt(7, this.status);
+
+            rowsAffected = pstmt.executeUpdate();
+            pstmt.close();
+
+            return rowsAffected;
+        } catch (SQLException e) {
+            System.err.println("SQL Error: " + e.getMessage());
+            return 0;
+        } catch (Exception e) {
+            System.err.println("General Error: " + e.getMessage());
+            return 0;
+        } finally {
+            try {
+                if (conn != null) conn.close();
+            } catch (SQLException ex) {
+                System.err.println("Error closing connection: " + ex.getMessage());
+            }
+        }
+    }
 }
