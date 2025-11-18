@@ -1,0 +1,40 @@
+18-Nov-2025 19:56:47.170 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.112
+18-Nov-2025 19:56:47.174 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 6 2025 07:46:18 UTC
+18-Nov-2025 19:56:47.174 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.112.0
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 10
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Java\jdk-21
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           21.0.7+8-LTS-245
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Oracle Corporation
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 19:56:47.175 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 19:56:47.182 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\temp
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\logging.properties
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: exit
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: abort
+18-Nov-2025 19:56:47.183 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Xms128m
+18-Nov-2025 19:56:47.184 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Xmx256m
+18-Nov-2025 19:56:47.191 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent The Apache Tomcat Native library which allows using OpenSSL was not found on the java.library.path: [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\bin;C:\Windows\Sun\Java\bin;C:\Windows\system32;C:\Windows;C:\Program Files\Java\jdk-21\bin;C:\Program Files\Microsoft\jdk-21.0.4.7-hotspot\bin;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\Python310\Scripts;C:\Program Files\Python310\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files (x86)\GtkSharp\2.12\bin;C:\MinGW\bin;C:\Program Files (x86)\dotnet\;C:\Program Files\Git\cmd;C:\Program Files\nodejs\;C:\Program Files\PuTTY\;C:\Program Files\Java\jdk-21\bin;%JAVA_HOME%\bin;E:\Img2Vid\ComfyUI_windows_portable\ffmpeg-7.1.1-full_build;C:\Users\Austin\AppData\Roaming\Python\Python310\Scripts;C:\Windows\ServiceProfiles\LocalService\AppData\Local\Microsoft\WindowsApps;.]
+18-Nov-2025 19:56:47.488 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 19:56:47.508 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [488] milliseconds
+18-Nov-2025 19:56:47.545 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+18-Nov-2025 19:56:47.545 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.112]
+18-Nov-2025 19:56:47.553 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs]
+18-Nov-2025 19:56:47.797 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs] has finished in [243] ms
+18-Nov-2025 19:56:47.797 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples]
+18-Nov-2025 19:56:48.095 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples] has finished in [298] ms
+18-Nov-2025 19:56:48.095 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager]
+18-Nov-2025 19:56:48.120 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager] has finished in [24] ms
+18-Nov-2025 19:56:48.120 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager]
+18-Nov-2025 19:56:48.144 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager] has finished in [24] ms
+18-Nov-2025 19:56:48.144 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT]
+18-Nov-2025 19:56:48.162 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT] has finished in [18] ms
+18-Nov-2025 19:56:48.165 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 19:56:48.195 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [685] milliseconds

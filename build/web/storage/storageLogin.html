@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Storage Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 16px; }
+        label { display: block; margin-top: 12px; }
+        input { width: 100%; padding: 8px; margin-top: 4px; }
+        .actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+        button, a.button { padding: 8px 12px; border: 1px solid #444; background: #f2f2f2; text-decoration: none; color: #111; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Storage Portal</h1>
+    <p>Enter a storage ID to view details, or jump to list/update pages.</p>
+
+    <form method="get" action="storageView.jsp">
+        <label for="storageID">Storage ID</label>
+        <input type="number" id="storageID" name="storageID" required>
+        <div class="actions">
+            <button type="submit">View Storage</button>
+            <a class="button" href="storageRead.jsp">Read/List</a>
+            <a class="button" href="storageAdd.jsp">Add entry</a>
+            <a class="button" href="updateStorage.jsp">Update Storage</a>
+        </div>
+    </form>
+</body>
+</html>

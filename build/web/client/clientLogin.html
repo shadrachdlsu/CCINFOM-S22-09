@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Client Login</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            :root {
+                font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                color-scheme: light dark;
+                --surface: rgba(255, 255, 255, 0.9);
+                --text: #111827;
+                --muted: #6b7280;
+                --accent: #2563eb;
+                --accent-soft: rgba(37, 99, 235, 0.12);
+                --border: rgba(15, 23, 42, 0.08);
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --surface: rgba(17, 24, 39, 0.9);
+                    --text: #f3f4f6;
+                    --muted: #9ca3af;
+                    --border: rgba(255, 255, 255, 0.12);
+                }
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+                background: radial-gradient(circle at top, #eef2ff, #f8fafc);
+                color: var(--text);
+            }
+
+            main {
+                width: min(420px, 100%);
+                background: var(--surface);
+                border-radius: 20px;
+                padding: 2.5rem 2rem;
+                box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
+                border: 1px solid var(--border);
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.6rem;
+                letter-spacing: -0.02em;
+            }
+
+            p {
+                margin: 0.4rem 0 1.8rem;
+                color: var(--muted);
+            }
+
+            label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.35rem;
+            }
+
+            input {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 0.75rem 0.9rem;
+                font-size: 1rem;
+            }
+
+            .buttons {
+                display: flex;
+                gap: 0.75rem;
+                margin-top: 1.5rem;
+            }
+
+            button {
+                flex: 1;
+                border-radius: 999px;
+                padding: 0.75rem 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                border: none;
+                transition: transform 150ms ease, box-shadow 150ms ease;
+            }
+
+            button.primary {
+                background: var(--accent);
+                color: #fff;
+                box-shadow: 0 12px 24px var(--accent-soft);
+            }
+
+            button.ghost {
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--text);
+            }
+
+            button:active {
+                transform: translateY(1px);
+            }
+
+            .error {
+                margin-top: 0.75rem;
+                color: #b91c1c;
+                font-size: 0.95rem;
+                display: none;
+            }
+
+            .note {
+                margin-top: 0.75rem;
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+
+            @media (max-width: 520px) {
+                body {
+                    padding: 1.5rem;
+                }
+
+                main {
+                    padding: 2rem 1.5rem;
+                }
+
+                .buttons {
+                    flex-direction: column;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Client access</h1>
+            <p>Select how you want to enter the system.</p>
+
+            <label for="clientId">Client ID</label>
+            <input type="number" id="clientId" placeholder="e.g. 1023">
+            <label for="password" style="margin-top: 1rem;">Password</label>
+            <input type="password" id="password" placeholder="password">
+            <p class="note">Client mode requires an active ID (status 1).</p>
+            <p class="error" id="errorMsg"></p>
+
+            <div class="buttons">
+                <button type="button" class="primary" id="clientViewBtn">Client View</button>
+                <button type="button" class="ghost" id="adminBtn">Admin Mode</button>
+            </div>
+        </main>
+
+        <script>
+            (function () {
+                const clientIdInput = document.getElementById('clientId');
+                const passwordInput = document.getElementById('password');
+                const clientViewBtn = document.getElementById('clientViewBtn');
+                const adminBtn = document.getElementById('adminBtn');
+                const errorMsg = document.getElementById('errorMsg');
+
+                const originalButtonText = clientViewBtn.textContent;
+
+                function showError(message) {
+                    errorMsg.textContent = message;
+                    errorMsg.style.display = 'block';
+                }
+
+                function clearError() {
+                    if (errorMsg.style.display === 'block') {
+                        errorMsg.style.display = 'none';
+                        errorMsg.textContent = '';
+                    }
+                }
+
+                async function goToClientView() {
+                    const id = clientIdInput.value.trim();
+                    const password = passwordInput.value.trim();
+                    if (!id) {
+                        showError('Client ID is required for client view.');
+                        clientIdInput.focus();
+                        return;
+                    }
+                    if (password !== 'password') {
+                        showError('Password is incorrect.');
+                        passwordInput.focus();
+                        return;
+                    }
+
+                    clientViewBtn.disabled = true;
+                    clientViewBtn.textContent = 'Checking...';
+                    clearError();
+
+                    try {
+                        const response = await fetch(`clientValidate.jsp?clientID=${encodeURIComponent(id)}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Server error');
+                        }
+
+                        const payload = await response.json();
+                        if (payload.valid) {
+                            window.location.href = `clientView.jsp?clientID=${encodeURIComponent(id)}`;
+                        } else {
+                            showError(payload.error || 'Client ID is invalid or inactive.');
+                        }
+                    } catch (err) {
+                        showError('Unable to verify client ID. Please try again.');
+                    } finally {
+                        clientViewBtn.disabled = false;
+                        clientViewBtn.textContent = originalButtonText;
+                    }
+                }
+
+                clientViewBtn.addEventListener('click', goToClientView);
+
+                clientIdInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        goToClientView();
+                    } else {
+                        clearError();
+                    }
+                });
+
+                passwordInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        goToClientView();
+                    } else {
+                        clearError();
+                    }
+                });
+
+                passwordInput.addEventListener('input', clearError);
+                clientIdInput.addEventListener('input', clearError);
+
+                adminBtn.addEventListener('click', function () {
+                    window.location.href = 'clientAdminView.html';
+                });
+            })();
+        </script>
+    </body>
+</html>
