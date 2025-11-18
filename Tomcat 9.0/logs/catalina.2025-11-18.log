@@ -153,3 +153,167 @@
 18-Nov-2025 23:02:16.496 INFO [http-nio-8080-exec-61] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] has started
 18-Nov-2025 23:02:16.599 INFO [http-nio-8080-exec-61] org.apache.catalina.core.StandardContext.reload Reloading Context with name [/FarmerDB] is completed
 18-Nov-2025 23:02:37.880 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.
+18-Nov-2025 23:05:59.066 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.
+18-Nov-2025 23:06:48.736 INFO [http-nio-8080-exec-83] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:08:38.397 INFO [http-nio-8080-exec-92] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:08:38.397 WARNING [http-nio-8080-exec-92] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:08:38.504 INFO [http-nio-8080-exec-92] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [107] ms
+18-Nov-2025 23:08:38.506 INFO [http-nio-8080-exec-87] org.apache.catalina.util.LifecycleBase.start The start() method was called on component [StandardEngine[Catalina].StandardHost[localhost].StandardContext[/FarmerDB]] after start() had already been called. The second call will be ignored.
+18-Nov-2025 23:10:03.679 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.112
+18-Nov-2025 23:10:03.681 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 6 2025 07:46:18 UTC
+18-Nov-2025 23:10:03.681 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.112.0
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 10
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Apache NetBeans\jdk
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           25.0.1+8-LTS
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Azul Systems, Inc.
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:10:03.682 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:10:03.687 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+18-Nov-2025 23:10:03.687 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\logging.properties
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+18-Nov-2025 23:10:03.688 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.io.useCanonCaches=false
+18-Nov-2025 23:10:03.689 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+18-Nov-2025 23:10:03.689 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:10:03.689 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:10:03.689 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\temp
+18-Nov-2025 23:10:03.723 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent The Apache Tomcat Native library which allows using OpenSSL was not found on the java.library.path: [C:\Program Files\Apache NetBeans\jdk\bin;C:\Windows\Sun\Java\bin;C:\Windows\system32;C:\Windows;C:\Program Files\Microsoft\jdk-21.0.4.7-hotspot\bin;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\Python310\Scripts;C:\Program Files\Python310\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files (x86)\GtkSharp\2.12\bin;C:\MinGW\bin;C:\Program Files (x86)\dotnet\;C:\Program Files\Git\cmd;C:\Program Files\nodejs\;C:\Program Files\PuTTY\;C:\Program Files\Java\jdk-21\bin;C:\Program Files\Java\jdk-21\bin;E:\Img2Vid\ComfyUI_windows_portable\ffmpeg-7.1.1-full_build;C:\Users\Austin\AppData\Roaming\Python\Python310\Scripts;C:\Users\Austin\AppData\Local\Microsoft\WindowsApps;C:\Users\Austin\AppData\Local\GitHubDesktop\bin;C:\Users\Austin\AppData\Roaming\npm;C:\ffmpeg\bin;E:\Img2Vid\ComfyUI_windows_portable\python_embeded\Scripts;E:\Img2Vid\ComfyUI_windows_portable\ComfyUI;.]
+18-Nov-2025 23:10:03.932 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 23:10:03.951 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [387] milliseconds
+18-Nov-2025 23:10:03.981 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+18-Nov-2025 23:10:03.981 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.112]
+18-Nov-2025 23:10:03.986 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:10:03.994 WARNING [main] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:10:04.291 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [296] ms
+18-Nov-2025 23:10:04.291 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs]
+18-Nov-2025 23:10:04.318 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs] has finished in [27] ms
+18-Nov-2025 23:10:04.318 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples]
+18-Nov-2025 23:10:04.595 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples] has finished in [277] ms
+18-Nov-2025 23:10:04.595 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager]
+18-Nov-2025 23:10:04.620 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager] has finished in [25] ms
+18-Nov-2025 23:10:04.620 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager]
+18-Nov-2025 23:10:04.644 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager] has finished in [24] ms
+18-Nov-2025 23:10:04.644 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT]
+18-Nov-2025 23:10:04.661 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT] has finished in [17] ms
+18-Nov-2025 23:10:04.664 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 23:10:04.682 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [729] milliseconds
+18-Nov-2025 23:10:05.272 INFO [http-nio-8080-exec-2] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:10:05.281 INFO [http-nio-8080-exec-1] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:10:05.282 WARNING [http-nio-8080-exec-1] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:10:05.391 INFO [http-nio-8080-exec-1] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [110] ms
+18-Nov-2025 23:10:50.856 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.
+18-Nov-2025 23:12:53.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.112
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 6 2025 07:46:18 UTC
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.112.0
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 10
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Program Files\Apache NetBeans\jdk
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           25.0.1+8-LTS
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Azul Systems, Inc.
+18-Nov-2025 23:12:53.095 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:12:53.096 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+18-Nov-2025 23:12:53.101 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\logging.properties
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.io.useCanonCaches=false
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0
+18-Nov-2025 23:12:53.102 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\temp
+18-Nov-2025 23:12:53.122 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent The Apache Tomcat Native library which allows using OpenSSL was not found on the java.library.path: [C:\Program Files\Apache NetBeans\jdk\bin;C:\Windows\Sun\Java\bin;C:\Windows\system32;C:\Windows;C:\Program Files\Microsoft\jdk-21.0.4.7-hotspot\bin;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\Python310\Scripts;C:\Program Files\Python310\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files (x86)\GtkSharp\2.12\bin;C:\MinGW\bin;C:\Program Files (x86)\dotnet\;C:\Program Files\Git\cmd;C:\Program Files\nodejs\;C:\Program Files\PuTTY\;C:\Program Files\Java\jdk-21\bin;C:\Program Files\Java\jdk-21\bin;E:\Img2Vid\ComfyUI_windows_portable\ffmpeg-7.1.1-full_build;C:\Users\Austin\AppData\Roaming\Python\Python310\Scripts;C:\Users\Austin\AppData\Local\Microsoft\WindowsApps;C:\Users\Austin\AppData\Local\GitHubDesktop\bin;C:\Users\Austin\AppData\Roaming\npm;C:\ffmpeg\bin;E:\Img2Vid\ComfyUI_windows_portable\python_embeded\Scripts;E:\Img2Vid\ComfyUI_windows_portable\ComfyUI;.]
+18-Nov-2025 23:12:53.331 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 23:12:53.345 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [378] milliseconds
+18-Nov-2025 23:12:53.371 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+18-Nov-2025 23:12:53.371 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.112]
+18-Nov-2025 23:12:53.377 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:12:53.386 WARNING [main] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:12:53.670 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [286] ms
+18-Nov-2025 23:12:53.670 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs]
+18-Nov-2025 23:12:53.696 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\docs] has finished in [26] ms
+18-Nov-2025 23:12:53.697 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples]
+18-Nov-2025 23:12:53.944 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\examples] has finished in [246] ms
+18-Nov-2025 23:12:53.944 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager]
+18-Nov-2025 23:12:53.968 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\host-manager] has finished in [24] ms
+18-Nov-2025 23:12:53.968 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager]
+18-Nov-2025 23:12:53.992 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\manager] has finished in [24] ms
+18-Nov-2025 23:12:53.993 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT]
+18-Nov-2025 23:12:54.011 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\webapps\ROOT] has finished in [18] ms
+18-Nov-2025 23:12:54.013 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+18-Nov-2025 23:12:54.031 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [684] milliseconds
+18-Nov-2025 23:13:44.375 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.
+18-Nov-2025 23:15:55.049 INFO [http-nio-8080-exec-7] org.apache.catalina.util.LifecycleBase.stop The stop() method was called on component [StandardEngine[Catalina].StandardHost[localhost].StandardContext[/FarmerDB]] after stop() had already been called. The second call will be ignored.
+18-Nov-2025 23:15:55.550 INFO [http-nio-8080-exec-7] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:16:23.711 INFO [http-nio-8080-exec-9] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:16:23.712 WARNING [http-nio-8080-exec-9] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:16:23.837 INFO [http-nio-8080-exec-9] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [125] ms
+18-Nov-2025 23:16:23.839 INFO [http-nio-8080-exec-4] org.apache.catalina.util.LifecycleBase.start The start() method was called on component [StandardEngine[Catalina].StandardHost[localhost].StandardContext[/FarmerDB]] after start() had already been called. The second call will be ignored.
+18-Nov-2025 23:17:54.603 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:17:54.608 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:17:54.608 WARNING [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:17:54.611 SEVERE [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployDescriptor Error deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+	java.lang.IllegalStateException: Error starting child
+		at org.apache.catalina.core.ContainerBase.addChildInternal(ContainerBase.java:600)
+		at org.apache.catalina.core.ContainerBase.addChild(ContainerBase.java:569)
+		at org.apache.catalina.core.StandardHost.addChild(StandardHost.java:601)
+		at org.apache.catalina.startup.HostConfig.deployDescriptor(HostConfig.java:677)
+		at org.apache.catalina.startup.HostConfig$DeployDescriptor.run(HostConfig.java:1836)
+		at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+		at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+		at org.apache.tomcat.util.threads.InlineExecutorService.execute(InlineExecutorService.java:82)
+		at java.base/java.util.concurrent.AbstractExecutorService.submit(AbstractExecutorService.java:125)
+		at org.apache.catalina.startup.HostConfig.deployDescriptors(HostConfig.java:572)
+		at org.apache.catalina.startup.HostConfig.deployApps(HostConfig.java:463)
+		at org.apache.catalina.startup.HostConfig.check(HostConfig.java:1625)
+		at org.apache.catalina.startup.HostConfig.lifecycleEvent(HostConfig.java:305)
+		at org.apache.catalina.util.LifecycleBase.fireLifecycleEvent(LifecycleBase.java:109)
+		at org.apache.catalina.core.ContainerBase.backgroundProcess(ContainerBase.java:971)
+		at org.apache.catalina.core.ContainerBase$ContainerBackgroundProcessor.processChildren(ContainerBase.java:1170)
+		at org.apache.catalina.core.ContainerBase$ContainerBackgroundProcessor.processChildren(ContainerBase.java:1174)
+		at org.apache.catalina.core.ContainerBase$ContainerBackgroundProcessor.run(ContainerBase.java:1152)
+		at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+		at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:369)
+		at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:310)
+		at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+		at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+		at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+		at java.base/java.lang.Thread.run(Thread.java:1474)
+	Caused by: org.apache.catalina.LifecycleException: Failed to start component [org.apache.catalina.webresources.StandardRoot@2de72ebe]
+		at org.apache.catalina.util.LifecycleBase.handleSubClassException(LifecycleBase.java:404)
+		at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:179)
+		at org.apache.catalina.core.StandardContext.resourcesStart(StandardContext.java:4160)
+		at org.apache.catalina.core.StandardContext.startInternal(StandardContext.java:4282)
+		at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164)
+		at org.apache.catalina.core.ContainerBase.addChildInternal(ContainerBase.java:597)
+		... 24 more
+	Caused by: java.lang.IllegalArgumentException: The main resource set specified [C:\Users\Austin\Desktop\CCINFOM-S22-09\build\web] is not a directory or war file, or is not readable (it does not exist or permissions to access it are missing)
+		at org.apache.catalina.webresources.StandardRoot.createMainResourceSet(StandardRoot.java:758)
+		at org.apache.catalina.webresources.StandardRoot.startInternal(StandardRoot.java:715)
+		at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:164)
+		... 28 more
+18-Nov-2025 23:17:54.669 INFO [Catalina-utility-1] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [61] ms
+18-Nov-2025 23:20:26.626 INFO [http-nio-8080-exec-21] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/FarmerDB]
+18-Nov-2025 23:20:32.658 INFO [http-nio-8080-exec-4] org.apache.catalina.startup.HostConfig.undeploy Undeploying context [/examples]
+18-Nov-2025 23:20:35.406 INFO [http-nio-8080-exec-16] org.apache.catalina.startup.HostConfig.undeploy Undeploying context []
+18-Nov-2025 23:20:49.504 INFO [http-nio-8080-exec-13] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml]
+18-Nov-2025 23:20:49.505 WARNING [http-nio-8080-exec-13] org.apache.catalina.startup.HostConfig.deployDescriptor The path attribute with value [/FarmerDB] in deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has been ignored
+18-Nov-2025 23:20:49.612 INFO [http-nio-8080-exec-13] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Austin\Desktop\CCINFOM-S22-09\Tomcat 9.0\conf\Catalina\localhost\FarmerDB.xml] has finished in [108] ms
+18-Nov-2025 23:20:49.614 INFO [http-nio-8080-exec-25] org.apache.catalina.util.LifecycleBase.start The start() method was called on component [StandardEngine[Catalina].StandardHost[localhost].StandardContext[/FarmerDB]] after start() had already been called. The second call will be ignored.
+18-Nov-2025 23:27:04.910 SEVERE [main] org.apache.catalina.startup.Catalina.stopServer No shutdown port configured. Shut down server through OS signal. Server not shut down.
