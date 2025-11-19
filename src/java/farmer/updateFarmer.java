@@ -21,7 +21,6 @@ public class updateFarmer {
     }
 
     public int farmerID;
-    public int farmerTypeID;
     public int cityID;
     public int regionID;
     public int status;
@@ -31,7 +30,7 @@ public class updateFarmer {
     public String address;
 
     public boolean load(int id) throws SQLException {
-        String sql = "SELECT c.farmerID, c.farmerTypeID, c.cityID, c.name, c.contactNumber, c.email, c.address, "
+        String sql = "SELECT c.farmerID, c.cityID, c.name, c.contactNumber, c.email, c.address, "
                    + "c.status, ci.regionID "
                    + "FROM Farmers c "
                    + "INNER JOIN City ci ON c.cityID = ci.cityID "
@@ -45,7 +44,6 @@ public class updateFarmer {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     this.farmerID = rs.getInt("farmerID");
-                    this.farmerTypeID = rs.getInt("farmerTypeID");
                     this.cityID = rs.getInt("cityID");
                     this.regionID = rs.getInt("regionID");
                     this.name = rs.getString("name");
@@ -62,21 +60,20 @@ public class updateFarmer {
     }
 
     public int update() throws SQLException {
-        String sql = "UPDATE Farmers SET farmerTypeID = ?, cityID = ?, name = ?, "
+        String sql = "UPDATE Farmers SET cityID = ?, name = ?, "
                    + "contactNumber = ?, email = ?, address = ?, status = ? "
                    + "WHERE farmerID = ?";
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, this.farmerTypeID);
-            ps.setInt(2, this.cityID);
-            ps.setString(3, this.name);
-            ps.setString(4, this.contactNumber);
-            ps.setString(5, this.email);
-            ps.setString(6, this.address);
-            ps.setInt(7, this.status);
-            ps.setInt(8, this.farmerID);
+            ps.setInt(1, this.cityID);
+            ps.setString(2, this.name);
+            ps.setString(3, this.contactNumber);
+            ps.setString(4, this.email);
+            ps.setString(5, this.address);
+            ps.setInt(6, this.status);
+            ps.setInt(7, this.farmerID);
 
             return ps.executeUpdate();
         }

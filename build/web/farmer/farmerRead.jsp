@@ -113,14 +113,6 @@
                 gap: 0.5rem;
             }
 
-            input[type="search"] {
-                border: 1px solid var(--border);
-                border-radius: 999px;
-                padding: 0.55rem 1rem;
-                min-width: 240px;
-                font-size: 0.95rem;
-            }
-
             button {
                 border: none;
                 border-radius: 999px;
@@ -245,7 +237,7 @@
                     <p class="muted">Sorted list of every registered farmer with quick filtering.</p>
                 </div>
                 <form method="get" action="farmerRead.jsp">
-                    <input type="search" name="q" placeholder="Search by name, type, or city" value="<%= esc(trimmedSearch) %>">
+                    <input type="search" name="q" placeholder="Search by name, or city" value="<%= esc(trimmedSearch) %>">
                     <button type="submit">Search</button>
                 </form>
             </header>
@@ -256,7 +248,6 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
-                            <th>Type</th>
                             <th>Location</th>
                             <th>Contact</th>
                             <th>Email</th>
@@ -279,13 +270,11 @@
                                     String email = fallback(record.getEmail());
                                     String address = fallback(record.getAddress());
                                     String name = fallback(record.getName());
-                                    String type = fallback(record.getType());
                                     String statusFlag = String.valueOf(record.getStatus());
                         %>
                                     <tr>
                                         <td data-label="ID"><%= esc(String.valueOf(record.getId())) %></td>
                                         <td data-label="Name"><%= esc(name) %></td>
-                                        <td data-label="Type"><%= esc(type) %></td>
                                         <td data-label="Location"><%= esc(location) %></td>
                                         <td data-label="Contact"><%= esc(contact) %></td>
                                         <td data-label="Email"><%= esc(email) %></td>

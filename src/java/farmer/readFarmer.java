@@ -24,7 +24,6 @@ public class readFarmer {
     public static class FarmerRecord {
         private final int id;
         private final String name;
-        private final String type;
         private final String city;
         private final String region;
         private final String contact;
@@ -34,7 +33,6 @@ public class readFarmer {
 
         public FarmerRecord(int id,
                             String name,
-                            String type,
                             String city,
                             String region,
                             String contact,
@@ -43,7 +41,6 @@ public class readFarmer {
                             int status) {
             this.id = id;
             this.name = name;
-            this.type = type;
             this.city = city;
             this.region = region;
             this.contact = contact;
@@ -58,10 +55,6 @@ public class readFarmer {
 
         public String getName() {
             return name;
-        }
-
-        public String getType() {
-            return type;
         }
 
         public String getCity() {
@@ -91,7 +84,6 @@ public class readFarmer {
 
     public List<FarmerRecord> fetchFarmers(String searchTerm) throws SQLException {
         
-        
         String trimmed;
         if (searchTerm != null) {
             trimmed = searchTerm.trim();
@@ -99,18 +91,16 @@ public class readFarmer {
             trimmed = "";
         }
         
-        
         boolean hasFilter = !trimmed.isEmpty();
 
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT c.farmerID, c.name, c.contactNumber, c.email, c.address, ");
-        sql.append("c.status, ct.farmerTypeName, ci.cityName, r.regionName ");
+        sql.append("c.status, ci.cityName, r.regionName ");
         sql.append("FROM Farmers c ");
-        sql.append("INNER JOIN FarmerTypes ct ON c.farmerTypeID = ct.farmerTypeID ");
         sql.append("INNER JOIN City ci ON c.cityID = ci.cityID ");
         sql.append("LEFT JOIN Region r ON ci.regionID = r.regionID ");
         if (hasFilter) {
-            sql.append("WHERE c.name LIKE ? OR ct.farmerTypeName LIKE ? OR ci.cityName LIKE ?");
+            sql.append("WHERE c.name LIKE ? OR ci.cityName LIKE ? ");
         }
         sql.append("ORDER BY c.farmerID ASC");
 
@@ -121,7 +111,6 @@ public class readFarmer {
                 String pattern = "%" + trimmed + "%";
                 ps.setString(1, pattern);
                 ps.setString(2, pattern);
-                ps.setString(3, pattern);
             }
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -130,7 +119,6 @@ public class readFarmer {
                     farmers.add(new FarmerRecord(
                         rs.getInt("farmerID"),
                         rs.getString("name"),
-                        rs.getString("farmerTypeName"),
                         rs.getString("cityName"),
                         rs.getString("regionName"),
                         rs.getString("contactNumber"),

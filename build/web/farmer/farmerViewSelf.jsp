@@ -40,7 +40,6 @@
     boolean hasRecord = false;
 
     String name = null;
-    String type = null;
     String contact = null;
     String email = null;
     String address = null;
@@ -60,9 +59,8 @@
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             String sql = "SELECT c.farmerID, c.name, c.contactNumber, c.email, c.address, c.status, "
-                       + "ct.farmerTypeName, ci.cityName, r.regionName "
+                       + "ci.cityName, r.regionName "
                        + "FROM Farmers c "
-                       + "INNER JOIN FarmerTypes ct ON c.farmerTypeID = ct.farmerTypeID "
                        + "INNER JOIN City ci ON c.cityID = ci.cityID "
                        + "LEFT JOIN Region r ON ci.regionID = r.regionID "
                        + "WHERE c.farmerID = ?";
@@ -78,7 +76,6 @@
                     if (rs.next()) {
                         hasRecord = true;
                         name = rs.getString("name");
-                        type = rs.getString("farmerTypeName");
                         contact = rs.getString("contactNumber");
                         email = rs.getString("email");
                         address = rs.getString("address");
@@ -262,9 +259,6 @@
 
                         <dt>Name</dt>
                         <dd><%= esc(name) %></dd>
-
-                        <dt>Type</dt>
-                        <dd><%= esc(type) %></dd>
 
                         <dt>Status flag</dt>
                         <dd>

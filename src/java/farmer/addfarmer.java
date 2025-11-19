@@ -5,7 +5,6 @@ import java.sql.*;
 public class addFarmer {
 
     public int farmerID;      // auto-increment in DB
-    public int farmerTypeID;
     public int cityID;
     public String name;
     public String contactNumber;
@@ -28,18 +27,17 @@ public class addFarmer {
             System.out.println("Connection Successful");
 
 
-            String sql = "INSERT INTO Farmers (farmerTypeID, cityID, name, contactNumber, email, address, status) " +
-                         "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO Farmers (cityID, name, contactNumber, email, address, status) " +
+                         "VALUES (?, ?, ?, ?, ?, ?)";
 
             PreparedStatement pstmt = conn.prepareStatement(sql);
 
-            pstmt.setInt(1, this.farmerTypeID);
-            pstmt.setInt(2, this.cityID);
-            pstmt.setString(3, this.name);
-            pstmt.setString(4, this.contactNumber);
-            pstmt.setString(5, this.email);
-            pstmt.setString(6, this.address);
-            pstmt.setInt(7, this.status);
+            pstmt.setInt(1, this.cityID);
+            pstmt.setString(2, this.name);
+            pstmt.setString(3, this.contactNumber);
+            pstmt.setString(4, this.email);
+            pstmt.setString(5, this.address);
+            pstmt.setInt(6, this.status);
 
             rowsAffected = pstmt.executeUpdate();
             pstmt.close();

@@ -35,7 +35,6 @@
 
     String selectedRegionID = request.getParameter("regionID");
     String selectedCityID   = request.getParameter("cityID");
-    String selectedFarmerTypeID = request.getParameter("farmerTypeID");
     String selectedStatus = request.getParameter("status");
 
     if (selectedStatus == null || selectedStatus.trim().isEmpty()) {
@@ -56,7 +55,6 @@
                     showEditor = true;
                     selectedRegionID = String.valueOf(farmerRecord.regionID);
                     selectedCityID = String.valueOf(farmerRecord.cityID);
-                    selectedFarmerTypeID = String.valueOf(farmerRecord.farmerTypeID);
                     selectedStatus = String.valueOf(farmerRecord.status);
                     message = "Farmer loaded.";
                 } else {
@@ -73,7 +71,6 @@
         } else {
             farmerRecord = new updateFarmer();
             farmerRecord.farmerID = id;
-            farmerRecord.farmerTypeID = parseIntOrNull(selectedFarmerTypeID) != null ? parseIntOrNull(selectedFarmerTypeID) : 0;
             farmerRecord.regionID = parseIntOrNull(selectedRegionID) != null ? parseIntOrNull(selectedRegionID) : 0;
             farmerRecord.cityID = parseIntOrNull(selectedCityID) != null ? parseIntOrNull(selectedCityID) : 0;
             farmerRecord.name = request.getParameter("name");
@@ -93,7 +90,6 @@
                         if (farmerRecord.load(id)) {
                             selectedRegionID = String.valueOf(farmerRecord.regionID);
                             selectedCityID = String.valueOf(farmerRecord.cityID);
-                            selectedFarmerTypeID = String.valueOf(farmerRecord.farmerTypeID);
                             selectedStatus = String.valueOf(farmerRecord.status);
                         }
                     } else {
@@ -137,39 +133,6 @@
         <h2>Update details for farmer #<%= farmerRecord.farmerID %></h2>
         <form method="post" action="updateFarmer.jsp" id="updateForm">
             <input type="hidden" name="farmerID" value="<%= farmerRecord.farmerID %>">
-            <input type="hidden" name="action" id="formAction" value="update">
-
-            <label for="farmerTypeID">Farmer Type:</label><br>
-            <select id="farmerTypeID" name="farmerTypeID" required>
-                <%
-                    try {
-                        String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
-                        String user = "root";
-                        String password = "p@ssword";
-
-                        Class.forName("com.mysql.cj.jdbc.Driver");
-                        try (Connection conn = DriverManager.getConnection(url, user, password);
-                             PreparedStatement ps = conn.prepareStatement(
-                                 "SELECT farmerTypeID, farmerTypeName FROM FarmerTypes ORDER BY farmerTypeName");
-                             ResultSet rs = ps.executeQuery()) {
-
-                            while (rs.next()) {
-                                int ctId = rs.getInt("farmerTypeID");
-                                String ctName = rs.getString("farmerTypeName");
-                                boolean sel = (selectedFarmerTypeID != null &&
-                                               selectedFarmerTypeID.equals(String.valueOf(ctId)));
-                %>
-                                <option value="<%= ctId %>" <%= sel ? "selected" : "" %>><%= esc(ctName) %></option>
-                <%
-                            }
-                        }
-                    } catch (Exception e) {
-                %>
-                        <option disabled>Error loading farmer types</option>
-                <%
-                    }
-                %>
-            </select>
             <br><br>
 
             <label for="regionID">Region:</label><br>

@@ -14,13 +14,11 @@
     String action = request.getParameter("action");
     String selectedRegionID = request.getParameter("regionID");
     String selectedCityID   = request.getParameter("cityID");
-    String selectedFarmerTypeID = request.getParameter("farmerTypeID");
 
     if ("save".equals(action)) {
         try {
             addFarmer farmer = new addFarmer();
 
-            farmer.farmerTypeID  = Integer.parseInt(selectedFarmerTypeID);
             farmer.cityID        = Integer.parseInt(selectedCityID);
             farmer.name          = request.getParameter("name");
             farmer.contactNumber = request.getParameter("contactNumber");
@@ -49,39 +47,6 @@
 
 <form method="post" action="farmerAdd.jsp">
 
-    <!-- Farmer Type dropdown -->
-    <label for="farmerTypeID">Farmer Type:</label><br>
-    <select id="farmerTypeID" name="farmerTypeID" required>
-        <%
-            try {
-                String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
-                String user = "root";
-                String password = "p@ssword";
-
-                Class.forName("com.mysql.cj.jdbc.Driver");
-                try (Connection conn = DriverManager.getConnection(url, user, password);
-                     PreparedStatement ps = conn.prepareStatement(
-                         "SELECT farmerTypeID, farmerTypeName FROM FarmerTypes ORDER BY farmerTypeName");
-                     ResultSet rs = ps.executeQuery()) {
-
-                    while (rs.next()) {
-                        int ctId = rs.getInt("farmerTypeID");
-                        String ctName = rs.getString("farmerTypeName");
-                        boolean sel = (selectedFarmerTypeID != null &&
-                                       selectedFarmerTypeID.equals(String.valueOf(ctId)));
-        %>
-                        <option value="<%= ctId %>" <%= sel ? "selected" : "" %>><%= ctName %></option>
-        <%
-                    }
-                }
-            } catch (Exception e) {
-        %>
-                <option disabled>Error loading farmer types</option>
-        <%
-            }
-        %>
-    </select>
-    <br><br>
     <!-- Region dropdown -->
     <label for="regionID">Region:</label><br>
     <select id="regionID" name="regionID" onchange="this.form.submit()">
