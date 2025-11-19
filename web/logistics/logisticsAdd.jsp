@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="logistics.addLogistics" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,21 +17,44 @@
     String selectedVehicleTypeID = request.getParameter("vehicleTypeID");
 
     if ("save".equals(action)) {
-        try {
-            addLogistics rec = new addLogistics();
-            rec.cityID        = Integer.parseInt(selectedCityID);
-            rec.vehicleTypeID = Integer.parseInt(selectedVehicleTypeID);
-            rec.licensePlate  = request.getParameter("licensePlate");
-            rec.contactPerson = request.getParameter("contactPerson");
-            rec.contactNumber = request.getParameter("contactNumber");
-            rec.email         = request.getParameter("email");
-            rec.address       = request.getParameter("address");
+        List<String> missing = new ArrayList<>();
+        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
+        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
+        String vehicleTypeVal = selectedVehicleTypeID != null ? selectedVehicleTypeID.trim() : "";
+        String licenseVal = request.getParameter("licensePlate");
+        String contactPersonVal = request.getParameter("contactPerson");
+        String contactVal = request.getParameter("contactNumber");
+        String emailVal = request.getParameter("email");
+        String addressVal = request.getParameter("address");
 
-            int result = rec.register_logistics();
-            message = (result > 0) ? "Logistics record created successfully!" :
-                                     "Logistics creation failed. Please check your input or database.";
-        } catch (Exception e) {
-            message = "Error: " + e.getMessage();
+        if (regionVal.isEmpty()) missing.add("Region");
+        if (cityVal.isEmpty()) missing.add("City");
+        if (vehicleTypeVal.isEmpty()) missing.add("Vehicle type");
+        if (licenseVal == null || licenseVal.trim().isEmpty()) missing.add("License plate");
+        if (contactPersonVal == null || contactPersonVal.trim().isEmpty()) missing.add("Contact person");
+        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
+        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
+        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
+
+        if (!missing.isEmpty()) {
+            message = "Please provide: " + String.join(", ", missing);
+        } else {
+            try {
+                addLogistics rec = new addLogistics();
+                rec.cityID        = Integer.parseInt(cityVal);
+                rec.vehicleTypeID = Integer.parseInt(vehicleTypeVal);
+                rec.licensePlate  = licenseVal.trim();
+                rec.contactPerson = contactPersonVal.trim();
+                rec.contactNumber = contactVal.trim();
+                rec.email         = emailVal.trim();
+                rec.address       = addressVal.trim();
+
+                int result = rec.register_logistics();
+                message = (result > 0) ? "Logistics record created successfully!" :
+                                         "Logistics creation failed. Please check your input or database.";
+            } catch (Exception e) {
+                message = "Error: " + e.getMessage();
+            }
         }
     }
 %>
@@ -43,7 +67,7 @@
 
 <form method="post" action="logisticsAdd.jsp">
     <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()">
+    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -154,16 +178,16 @@
     <input type="text" id="licensePlate" name="licensePlate" required><br><br>
 
     <label for="contactPerson">Contact Person:</label><br>
-    <input type="text" id="contactPerson" name="contactPerson"><br><br>
+    <input type="text" id="contactPerson" name="contactPerson" required><br><br>
 
     <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber"><br><br>
+    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
 
     <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email"><br><br>
+    <input type="email" id="email" name="email" required><br><br>
 
     <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30"></textarea><br><br>
+    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
 
     <button type="submit" name="action" value="save">Save Logistics</button>
 </form>

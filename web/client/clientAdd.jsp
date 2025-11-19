@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="client.addClient" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -17,26 +18,47 @@
     String selectedClientTypeID = request.getParameter("clientTypeID");
 
     if ("save".equals(action)) {
-        try {
-            addClient client = new addClient();
+        List<String> missing = new ArrayList<>();
+        String clientTypeVal = selectedClientTypeID != null ? selectedClientTypeID.trim() : "";
+        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
+        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
+        String nameVal = request.getParameter("name");
+        String contactVal = request.getParameter("contactNumber");
+        String emailVal = request.getParameter("email");
+        String addressVal = request.getParameter("address");
 
-            client.clientTypeID  = Integer.parseInt(selectedClientTypeID);
-            client.cityID        = Integer.parseInt(selectedCityID);
-            client.name          = request.getParameter("name");
-            client.contactNumber = request.getParameter("contactNumber");
-            client.email         = request.getParameter("email");
-            client.address       = request.getParameter("address");
+        if (clientTypeVal.isEmpty()) missing.add("Client type");
+        if (regionVal.isEmpty()) missing.add("Region");
+        if (cityVal.isEmpty()) missing.add("City");
+        if (nameVal == null || nameVal.trim().isEmpty()) missing.add("Client name");
+        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
+        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
+        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
 
-            int result = client.register_client();
+        if (!missing.isEmpty()) {
+            message = "Please provide: " + String.join(", ", missing);
+        } else {
+            try {
+                addClient client = new addClient();
 
-            if (result > 0) {
-                message = "Client registered successfully!";
-            } else {
-                message = "Client registration failed. Please check your input or database.";
+                client.clientTypeID  = Integer.parseInt(clientTypeVal);
+                client.cityID        = Integer.parseInt(cityVal);
+                client.name          = nameVal.trim();
+                client.contactNumber = contactVal.trim();
+                client.email         = emailVal.trim();
+                client.address       = addressVal.trim();
+
+                int result = client.register_client();
+
+                if (result > 0) {
+                    message = "Client registered successfully!";
+                } else {
+                    message = "Client registration failed. Please check your input or database.";
+                }
+
+            } catch (Exception e) {
+                message = "Error: " + e.getMessage();
             }
-
-        } catch (Exception e) {
-            message = "Error: " + e.getMessage();
         }
     }
 %>
@@ -84,7 +106,7 @@
     <br><br>
     <!-- Region dropdown -->
     <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()">
+    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -165,13 +187,13 @@
     <input type="text" id="name" name="name" required><br><br>
 
     <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber"><br><br>
+    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
 
     <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email"><br><br>
+    <input type="email" id="email" name="email" required><br><br>
 
     <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30"></textarea><br><br>
+    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
 
     <!-- 🔹 Save button (action = save) -->
     <button type="submit" name="action" value="save">Save Client</button>

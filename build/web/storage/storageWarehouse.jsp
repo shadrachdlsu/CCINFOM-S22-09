@@ -42,6 +42,39 @@
 
     String message = request.getParameter("message");
     String error = null;
+    String storageName = null;
+
+    if (storageId != null) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            try (Connection conn = DriverManager.getConnection(
+                     "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
+                     "root",
+                     "p@ssword");
+                 PreparedStatement ps = conn.prepareStatement("SELECT companyName, status FROM storage WHERE storageID = ?")) {
+                ps.setInt(1, storageId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        int status = rs.getInt("status");
+                        storageName = rs.getString("companyName");
+                        if (status != 1) {
+                            error = "Storage #" + storageId + " is inactive. Please contact an administrator.";
+                            storageId = null;
+                            showInventory = false;
+                        }
+                    } else {
+                        error = "Storage ID #" + storageId + " was not found.";
+                        storageId = null;
+                        showInventory = false;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            error = ex.getMessage();
+            storageId = null;
+            showInventory = false;
+        }
+    }
 
     // Option lists
     List<String[]> crops = new ArrayList<>();   // [id, name]
@@ -275,7 +308,14 @@
 <body>
     <main>
         <h1>Storage Warehouse</h1>
-        <p>Add crop inventory for farmers.<% if (storageId != null) { %> Storage ID: <strong><%= storageId %></strong><% } %></p>
+        <p>
+            Add crop inventory for farmers.
+            <% if (storageId != null && storageName != null) { %>
+                Storage #<strong><%= storageId %></strong> &middot; <%= esc(storageName) %>
+            <% } else if (storageId != null) { %>
+                Storage ID: <strong><%= storageId %></strong>
+            <% } %>
+        </p>
 
         <% if (message != null) { %>
             <div class="alert success"><%= esc(message) %></div>

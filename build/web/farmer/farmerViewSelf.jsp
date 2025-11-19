@@ -247,8 +247,7 @@
             <h1>My Farmer Profile</h1>
             <p class="muted">Showing your profile.</p>
             <div class="actions">
-                <a class="link-button" href="farmerOrders.jsp?<%= farmerId != null ? "farmerID=" + farmerId : "" %>">View orders</a>
-                <a class="link-button secondary" href="farmerView.jsp?<%= farmerId != null ? "farmerID=" + farmerId : "" %>">Back to crops</a>
+                <a class="link-button" href="farmerView.jsp?<%= farmerId != null ? "farmerID=" + farmerId : "" %>">View orders</a>
             </div>
 
             <% if (hasRecord) { %>

@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="storage.addStorage" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -15,20 +16,41 @@
     String selectedCityID   = request.getParameter("cityID");
 
     if ("save".equals(action)) {
-        try {
-            addStorage storage = new addStorage();
-            storage.cityID        = Integer.parseInt(selectedCityID);
-            storage.companyName   = request.getParameter("companyName");
-            storage.contactPerson = request.getParameter("contactPerson");
-            storage.contactNumber = request.getParameter("contactNumber");
-            storage.email         = request.getParameter("email");
-            storage.address       = request.getParameter("address");
+        List<String> missing = new ArrayList<>();
+        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
+        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
+        String companyVal = request.getParameter("companyName");
+        String contactPersonVal = request.getParameter("contactPerson");
+        String contactVal = request.getParameter("contactNumber");
+        String emailVal = request.getParameter("email");
+        String addressVal = request.getParameter("address");
 
-            int result = storage.register_storage();
-            message = (result > 0) ? "Storage registered successfully!" :
-                                     "Storage registration failed. Please check your input or database.";
-        } catch (Exception e) {
-            message = "Error: " + e.getMessage();
+        if (regionVal.isEmpty()) missing.add("Region");
+        if (cityVal.isEmpty()) missing.add("City");
+        if (companyVal == null || companyVal.trim().isEmpty()) missing.add("Company name");
+        if (contactPersonVal == null || contactPersonVal.trim().isEmpty()) missing.add("Contact person");
+        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
+        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
+        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
+
+        if (!missing.isEmpty()) {
+            message = "Please provide: " + String.join(", ", missing);
+        } else {
+            try {
+                addStorage storage = new addStorage();
+                storage.cityID        = Integer.parseInt(cityVal);
+                storage.companyName   = companyVal.trim();
+                storage.contactPerson = contactPersonVal.trim();
+                storage.contactNumber = contactVal.trim();
+                storage.email         = emailVal.trim();
+                storage.address       = addressVal.trim();
+
+                int result = storage.register_storage();
+                message = (result > 0) ? "Storage registered successfully!" :
+                                         "Storage registration failed. Please check your input or database.";
+            } catch (Exception e) {
+                message = "Error: " + e.getMessage();
+            }
         }
     }
 %>
@@ -41,7 +63,7 @@
 
 <form method="post" action="storageAdd.jsp">
     <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()">
+    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -119,16 +141,16 @@
     <input type="text" id="companyName" name="companyName" required><br><br>
 
     <label for="contactPerson">Contact Person:</label><br>
-    <input type="text" id="contactPerson" name="contactPerson"><br><br>
+    <input type="text" id="contactPerson" name="contactPerson" required><br><br>
 
     <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber"><br><br>
+    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
 
     <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email"><br><br>
+    <input type="email" id="email" name="email" required><br><br>
 
     <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30"></textarea><br><br>
+    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
 
     <button type="submit" name="action" value="save">Save Storage</button>
 </form>

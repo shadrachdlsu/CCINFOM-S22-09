@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="farmer.addFarmer" %>
 <%@ page import="java.sql.*" %>
+<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,25 +17,44 @@
     String selectedCityID   = request.getParameter("cityID");
 
     if ("save".equals(action)) {
-        try {
-            addFarmer farmer = new addFarmer();
+        List<String> missing = new ArrayList<>();
+        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
+        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
+        String nameVal = request.getParameter("name");
+        String contactVal = request.getParameter("contactNumber");
+        String emailVal = request.getParameter("email");
+        String addressVal = request.getParameter("address");
 
-            farmer.cityID        = Integer.parseInt(selectedCityID);
-            farmer.name          = request.getParameter("name");
-            farmer.contactNumber = request.getParameter("contactNumber");
-            farmer.email         = request.getParameter("email");
-            farmer.address       = request.getParameter("address");
+        if (regionVal.isEmpty()) missing.add("Region");
+        if (cityVal.isEmpty()) missing.add("City");
+        if (nameVal == null || nameVal.trim().isEmpty()) missing.add("Farmer name");
+        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
+        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
+        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
 
-            int result = farmer.register_farmer();
+        if (!missing.isEmpty()) {
+            message = "Please provide: " + String.join(", ", missing);
+        } else {
+            try {
+                addFarmer farmer = new addFarmer();
 
-            if (result > 0) {
-                message = "Farmer registered successfully!";
-            } else {
-                message = "Farmer registration failed. Please check your input or database.";
+                farmer.cityID        = Integer.parseInt(cityVal);
+                farmer.name          = nameVal.trim();
+                farmer.contactNumber = contactVal.trim();
+                farmer.email         = emailVal.trim();
+                farmer.address       = addressVal.trim();
+
+                int result = farmer.register_farmer();
+
+                if (result > 0) {
+                    message = "Farmer registered successfully!";
+                } else {
+                    message = "Farmer registration failed. Please check your input or database.";
+                }
+
+            } catch (Exception e) {
+                message = "Error: " + e.getMessage();
             }
-
-        } catch (Exception e) {
-            message = "Error: " + e.getMessage();
         }
     }
 %>
@@ -49,7 +69,7 @@
 
     <!-- Region dropdown -->
     <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()">
+    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -130,13 +150,13 @@
     <input type="text" id="name" name="name" required><br><br>
 
     <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber"><br><br>
+    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
 
     <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email"><br><br>
+    <input type="email" id="email" name="email" required><br><br>
 
     <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30"></textarea><br><br>
+    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
 
     <!-- 🔹 Save button (action = save) -->
     <button type="submit" name="action" value="save">Save Farmer</button>
