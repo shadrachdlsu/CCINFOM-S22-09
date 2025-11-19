@@ -245,7 +245,7 @@
     <body>
         <main>
             <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
-                <a href="../index.html" style="
+                <a href="<%= farmerId != null ? "farmerView.jsp?farmerID=" + farmerId : "farmerView.jsp" %>" style="
                     display:inline-flex;
                     align-items:center;
                     justify-content:center;
