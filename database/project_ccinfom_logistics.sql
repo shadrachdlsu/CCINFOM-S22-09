@@ -37,7 +37,7 @@ CREATE TABLE `logistics` (
   KEY `vehicleTypeID` (`vehicleTypeID`),
   CONSTRAINT `logistics_ibfk_1` FOREIGN KEY (`cityID`) REFERENCES `city` (`cityID`),
   CONSTRAINT `logistics_ibfk_2` FOREIGN KEY (`vehicleTypeID`) REFERENCES `vehicletypes` (`vehicleTypeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -46,6 +46,7 @@ CREATE TABLE `logistics` (
 
 LOCK TABLES `logistics` WRITE;
 /*!40000 ALTER TABLE `logistics` DISABLE KEYS */;
+INSERT INTO `logistics` VALUES (1,1,'NCR-001','Allan Cruz','09200000001','metromove@example.com',1,3,'Quezon City'),(2,1,'NCR-002','Betty Lee','09200000002','ncrexpress@example.com',1,1,'Quezon City'),(3,2,'MAN-001','Carlo Lim','09200000003','baycity@example.com',1,4,'Manila'),(4,3,'PAM-001','Dion Santos','09200000004','pampangahaul@example.com',1,5,'San Fernando'),(5,4,'LAG-001','Ella Reyes','09200000005','lagunamove@example.com',1,2,'Calamba'),(6,5,'BIC-001','Fredo Garcia','09200000006','bicolcarrier@example.com',1,4,'Legazpi'),(7,7,'CEB-001','Gerry Cruz','09200000007','cebfreight@example.com',1,6,'Cebu City'),(8,6,'ILO-001','Hera Ramos','09200000008','iloilodel@example.com',1,3,'Iloilo City'),(9,8,'TAC-001','Ian Diaz','09200000009','taclobantrans@example.com',1,7,'Tacloban'),(10,9,'ZAM-001','Jenny Uy','09200000010','zambocargo@example.com',1,8,'Zamboanga City');
 /*!40000 ALTER TABLE `logistics` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -58,4 +59,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:54

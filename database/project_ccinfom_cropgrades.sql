@@ -26,7 +26,7 @@ CREATE TABLE `cropgrades` (
   `gradeID` int NOT NULL AUTO_INCREMENT,
   `gradeName` varchar(30) NOT NULL,
   PRIMARY KEY (`gradeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -35,6 +35,7 @@ CREATE TABLE `cropgrades` (
 
 LOCK TABLES `cropgrades` WRITE;
 /*!40000 ALTER TABLE `cropgrades` DISABLE KEYS */;
+INSERT INTO `cropgrades` VALUES (1,'A'),(2,'B'),(3,'C'),(4,'Premium'),(5,'Standard'),(6,'Economy'),(7,'Export'),(8,'Local'),(9,'Organic'),(10,'Processed');
 /*!40000 ALTER TABLE `cropgrades` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -47,4 +48,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:54

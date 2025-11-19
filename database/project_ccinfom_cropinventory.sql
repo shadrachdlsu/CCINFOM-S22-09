@@ -40,7 +40,7 @@ CREATE TABLE `cropinventory` (
   CONSTRAINT `cropinventory_ibfk_2` FOREIGN KEY (`storageID`) REFERENCES `storage` (`storageID`),
   CONSTRAINT `cropinventory_ibfk_3` FOREIGN KEY (`farmerID`) REFERENCES `farmers` (`farmerID`),
   CONSTRAINT `cropinventory_ibfk_4` FOREIGN KEY (`cropGrade`) REFERENCES `cropgrades` (`gradeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -49,6 +49,7 @@ CREATE TABLE `cropinventory` (
 
 LOCK TABLES `cropinventory` WRITE;
 /*!40000 ALTER TABLE `cropinventory` DISABLE KEYS */;
+INSERT INTO `cropinventory` VALUES (1,1,500,1,1,40,1,'2025-01-01'),(2,2,300,1,2,45,1,'2025-01-02'),(3,3,800,3,3,30,2,'2025-01-03'),(4,4,600,3,4,25,2,'2025-01-04'),(5,5,700,4,5,50,1,'2025-01-05'),(6,6,400,4,6,35,1,'2025-01-06'),(7,7,2000,5,7,20,3,'2025-01-07'),(8,8,1500,6,8,18,3,'2025-01-08'),(9,9,900,7,9,60,1,'2025-01-09'),(10,10,971,8,10,55,2,'2025-01-10'),(11,10,10,2,9,521,3,'2025-11-19');
 /*!40000 ALTER TABLE `cropinventory` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -61,4 +62,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:54

@@ -34,7 +34,7 @@ CREATE TABLE `storage` (
   PRIMARY KEY (`storageID`),
   KEY `cityID` (`cityID`),
   CONSTRAINT `storage_ibfk_1` FOREIGN KEY (`cityID`) REFERENCES `city` (`cityID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -43,6 +43,7 @@ CREATE TABLE `storage` (
 
 LOCK TABLES `storage` WRITE;
 /*!40000 ALTER TABLE `storage` DISABLE KEYS */;
+INSERT INTO `storage` VALUES (1,1,'NCR Cold Storage','Mark Cruz','09175550001','ncr.store@example.com',1,'Quezon City'),(2,2,'Manila Agri Storage','Joan Lim','09175550002','manila.store@example.com',1,'Manila'),(3,3,'Pampanga Depot','Leo Santos','09175550003','pampanga.store@example.com',1,'San Fernando'),(4,4,'Laguna Warehouse','Ria Reyes','09175550004','laguna.store@example.com',1,'Calamba'),(5,5,'Bicol Storage','Don Garcia','09175550005','bicol.store@example.com',1,'Legazpi'),(6,6,'Iloilo Storage','Mara Ramos','09175550006','iloilo.store@example.com',1,'Iloilo City'),(7,7,'Cebu Cold Chain','Ben Cruz','09175550007','cebu.store@example.com',1,'Cebu City'),(8,8,'Tacloban Agri Hub','Gina Diaz','09175550008','tacloban.store@example.com',1,'Tacloban'),(9,9,'Zamboanga Agri Hub','Vic Uy','09175550009','zamboanga.store@example.com',1,'Zamboanga City'),(10,10,'Laoag Storage','Ivy Paje','09175550010','laoag.store@example.com',1,'Laoag');
 /*!40000 ALTER TABLE `storage` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -55,4 +56,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:55

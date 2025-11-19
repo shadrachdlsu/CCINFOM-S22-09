@@ -26,7 +26,7 @@ CREATE TABLE `clienttypes` (
   `clientTypeID` int NOT NULL AUTO_INCREMENT,
   `clientTypeName` varchar(255) NOT NULL,
   PRIMARY KEY (`clientTypeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -35,6 +35,7 @@ CREATE TABLE `clienttypes` (
 
 LOCK TABLES `clienttypes` WRITE;
 /*!40000 ALTER TABLE `clienttypes` DISABLE KEYS */;
+INSERT INTO `clienttypes` VALUES (1,'Retail Store'),(2,'Supermarket'),(3,'Restaurant'),(4,'Hotel'),(5,'Canteen'),(6,'Institutional Buyer'),(7,'Wholesaler'),(8,'Distributor'),(9,'Online Seller'),(10,'Other Client');
 /*!40000 ALTER TABLE `clienttypes` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -47,4 +48,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:54

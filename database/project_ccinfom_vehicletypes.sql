@@ -27,7 +27,7 @@ CREATE TABLE `vehicletypes` (
   `vehicleTypeName` varchar(50) NOT NULL,
   `loadlimitKG` int NOT NULL,
   PRIMARY KEY (`vehicleTypeID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -36,6 +36,7 @@ CREATE TABLE `vehicletypes` (
 
 LOCK TABLES `vehicletypes` WRITE;
 /*!40000 ALTER TABLE `vehicletypes` DISABLE KEYS */;
+INSERT INTO `vehicletypes` VALUES (1,'Motorcycle',50),(2,'Tricycle',100),(3,'L300 Van',800),(4,'4-Wheeler Truck',3000),(5,'6-Wheeler Truck',6000),(6,'10-Wheeler Truck',10000),(7,'Pickup',700),(8,'Closed Van',2000),(9,'Reefer Van',1500),(10,'Multicab',500);
 /*!40000 ALTER TABLE `vehicletypes` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -48,4 +49,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:54

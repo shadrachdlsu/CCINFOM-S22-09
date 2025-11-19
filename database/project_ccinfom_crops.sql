@@ -29,7 +29,7 @@ CREATE TABLE `crops` (
   PRIMARY KEY (`cropID`),
   KEY `cropCategoryID` (`cropCategoryID`),
   CONSTRAINT `crops_ibfk_1` FOREIGN KEY (`cropCategoryID`) REFERENCES `cropcategories` (`cropCategoryID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -38,6 +38,7 @@ CREATE TABLE `crops` (
 
 LOCK TABLES `crops` WRITE;
 /*!40000 ALTER TABLE `crops` DISABLE KEYS */;
+INSERT INTO `crops` VALUES (1,'Cabbage',1),(2,'Lettuce',1),(3,'Carrot',2),(4,'Potato',2),(5,'Tomato',3),(6,'Eggplant',3),(7,'Rice',4),(8,'Corn',4),(9,'Mango',9),(10,'Banana',9);
 /*!40000 ALTER TABLE `crops` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -50,4 +51,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-15 21:08:18
+-- Dump completed on 2025-11-19 11:16:55
