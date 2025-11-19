@@ -20,7 +20,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/FarmerSide/html.html to edit this
 
             @media (prefers-color-scheme: dark) {
                 :root {
-                    --surface: rgba(17, 24, 39, 0.8);
+                    --surface: rgba(17, 24, 39, 0.9);
                     --text: #f3f4f6;
                 }
             }
@@ -107,7 +107,24 @@ Click nbfs://nbhost/SystemFileSystem/Templates/FarmerSide/html.html to edit this
     </head>
     <body>
         <main class="app-shell">
-            <h1>Farmer Records</h1>
+            
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <a href="farmerLogin.html" style="
+                    display:inline-block;
+                    padding:0.6rem 1rem;
+                    border:none;
+                    border-radius:8px;
+                    background:var(--accent);
+                    color:#fff;
+                    font-weight:700;
+                    font-size:1.4rem;
+                    cursor:pointer;
+                    text-decoration:none;
+                ">&lt;</a>
+
+                <h1 style="margin:0;">Farmer Records</h1>
+            </div>
+            
             <p>Quick access to every farmer action. Pick what you need below.</p>
             <div class="actions">
                 <a class="action-link" href="farmerAdd.jsp">

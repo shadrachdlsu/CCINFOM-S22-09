@@ -291,7 +291,23 @@
     </head>
     <body>
         <main>
-            <h1>Your Orders</h1>
+            <div class="actions" style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                    <a class="back" href="clientViewSelf.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>"style="
+                        display:inline-block;
+                        padding:0.6rem 1rem;
+                        border:none;
+                        border-radius:8px;
+                        background:var(--accent);
+                        color:#fff;
+                        font-weight:700;
+                        font-size:1.4rem;
+                        cursor:pointer;
+                        text-decoration:none;
+                    ">&lt;</a>
+
+                <h1 style="margin:0;">Your Orders</h1>
+            </div>
+            
             <p class="muted">Client ID: <%= clientId != null ? clientId : "N/A" %></p>
 
             <% if (error != null) { %>
@@ -373,8 +389,11 @@
                     </tbody>
                 </table>
             <% } %>
-
+          
+            <!--
             <a class="back" href="clientViewSelf.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">Back to profile</a>
+            -->
+            
         </main>
     </body>
 </html>

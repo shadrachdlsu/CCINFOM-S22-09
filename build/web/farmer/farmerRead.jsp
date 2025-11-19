@@ -233,7 +233,23 @@
         <main>
             <header>
                 <div>
-                    <h1>Farmer roster</h1>
+                    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                        <a href="farmerAdminView.html" style="
+                            display:inline-block;
+                            padding:0.6rem 1rem;
+                            border:none;
+                            border-radius:8px;
+                            background:var(--accent);
+                            color:#fff;
+                            font-weight:700;
+                            font-size:1.4rem;
+                            cursor:pointer;
+                            text-decoration:none;
+                        ">&lt;</a>
+
+                        <h1 style="margin:0;">Farmer Login</h1>
+                    </div>
+                    
                     <p class="muted">Sorted list of every registered farmer with quick filtering.</p>
                 </div>
                 <form method="get" action="farmerRead.jsp">
