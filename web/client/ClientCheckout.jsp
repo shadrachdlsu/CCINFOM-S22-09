@@ -41,6 +41,8 @@
     String deliveryCityParam = request.getParameter("deliveryCityID");
     String selectedRegionID = request.getParameter("deliveryRegionID");
     String remarks = request.getParameter("remarks");
+    String paymentMethod = request.getParameter("paymentMethod");
+    String cardType = request.getParameter("cardType");
 
     List<CheckoutItem> items = new ArrayList<>();
     List<OptionItem> regions = new ArrayList<>();
@@ -50,6 +52,7 @@
     String cityLoadError = null;
     Integer clientId = null;
     Integer deliveryCityId = null;
+    BigDecimal totalAmount = BigDecimal.ZERO;
 
     // Parse required numeric inputs
     try {
@@ -67,7 +70,10 @@
         }
     }
 
-    boolean readyForInsert = (deliveryAddress != null && !deliveryAddress.trim().isEmpty() && deliveryCityId != null);
+    boolean hasPaymentMethod = paymentMethod != null && !paymentMethod.trim().isEmpty();
+    boolean cardSelected = "CARD".equalsIgnoreCase(paymentMethod);
+    boolean cardReady = !cardSelected || (cardType != null && !cardType.trim().isEmpty());
+    boolean readyForInsert = (deliveryAddress != null && !deliveryAddress.trim().isEmpty() && deliveryCityId != null && hasPaymentMethod && cardReady);
 
     if (error == null && (selected == null || selected.length == 0)) {
         error = "No crops selected for checkout.";
@@ -134,6 +140,7 @@
                             }
                             item.requestedQuantity = requested;
                             items.add(item);
+                            totalAmount = totalAmount.add(BigDecimal.valueOf((long) item.price * item.requestedQuantity));
                         }
                     }
                 }
@@ -275,7 +282,7 @@
                 <p class="muted">Selected items could not be loaded. They may be unavailable.</p>
             <% } else { %>
                 <% if (!readyForInsert) { %>
-                    <p class="muted">Add delivery details to place the order.</p>
+                    <p class="muted">Add delivery and payment details to place the order.</p>
                     <form method="post" action="ClientCheckout.jsp" style="display:grid; gap:0.85rem;">
                         <input type="hidden" name="clientID" value="<%= clientId %>">
                         <% for (CheckoutItem item : items) { %>
@@ -316,38 +323,54 @@
                             Delivery address
                             <input type="text" name="deliveryAddress" value="<%= deliveryAddress != null ? esc(deliveryAddress) : "" %>" required placeholder="House number, street, city" style="width:100%;padding:0.65rem;border-radius:10px;border:1px solid var(--border);">
                         </label>
+                        <fieldset style="border:1px solid var(--border);border-radius:10px;padding:0.75rem;">
+                            <legend style="padding:0 6px;color:var(--muted);">Payment method</legend>
+                            <label style="display:block;margin-bottom:0.4rem;">
+                                <input type="radio" name="paymentMethod" value="COD" <%= "COD".equalsIgnoreCase(paymentMethod) ? "checked" : "" %> required>
+                                Cash on Delivery (COD)
+                            </label>
+                            <label style="display:block;margin-bottom:0.4rem;">
+                                <input type="radio" name="paymentMethod" value="CARD" <%= "CARD".equalsIgnoreCase(paymentMethod) ? "checked" : "" %>>
+                                Card
+                            </label>
+                            <label style="display:block;margin-left:1.5rem;margin-top:0.35rem;">
+                                Card type (e.g., Visa, MasterCard)
+                                <input type="text" name="cardType" value="<%= cardType != null ? esc(cardType) : "" %>" placeholder="Visa" style="width:60%;padding:0.5rem;border-radius:8px;border:1px solid var(--border);" <%= "CARD".equalsIgnoreCase(paymentMethod) ? "required" : "" %>>
+                            </label>
+                        </fieldset>
                         <label>
                             Remarks
                             <textarea name="remarks" rows="3" placeholder="Optional notes" style="width:100%;padding:0.65rem;border-radius:10px;border:1px solid var(--border);"><%= remarks != null ? esc(remarks) : "" %></textarea>
                         </label>
+                        <table class="table" style="margin-top:1rem;">
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Grade</th>
+                                    <th>Farmer</th>
+                                    <th>Available</th>
+                                    <th>Requested</th>
+                                    <th>Price</th>
+                                    <th>Deposited</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% for (CheckoutItem item : items) { %>
+                                    <tr>
+                                        <td><%= esc(item.cropName) %></td>
+                                        <td><%= esc(item.gradeName != null ? item.gradeName : "N/A") %></td>
+                                        <td><%= esc(item.farmerName != null ? item.farmerName : "N/A") %></td>
+                                        <td><%= item.quantity %></td>
+                                        <td><%= item.requestedQuantity %></td>
+                                        <td>PHP <%= item.price %></td>
+                                        <td><%= item.depositedDate != null ? esc(item.depositedDate.toString()) : "Not set" %></td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                        <p class="total">Order total: PHP <%= totalAmount %></p>
                         <button type="submit" style="padding:0.75rem 1.2rem;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Place order</button>
                     </form>
-                    <table class="table" style="margin-top:1rem;">
-                        <thead>
-                            <tr>
-                                <th>Crop</th>
-                                <th>Grade</th>
-                                <th>Farmer</th>
-                                <th>Available</th>
-                                <th>Requested</th>
-                                <th>Price</th>
-                                <th>Deposited</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% for (CheckoutItem item : items) { %>
-                                <tr>
-                                    <td><%= esc(item.cropName) %></td>
-                                    <td><%= esc(item.gradeName != null ? item.gradeName : "N/A") %></td>
-                                    <td><%= esc(item.farmerName != null ? item.farmerName : "N/A") %></td>
-                                    <td><%= item.quantity %></td>
-                                    <td><%= item.requestedQuantity %></td>
-                                    <td>PHP <%= item.price %></td>
-                                    <td><%= item.depositedDate != null ? esc(item.depositedDate.toString()) : "Not set" %></td>
-                                </tr>
-                            <% } %>
-                        </tbody>
-                    </table>
                 <% } else { %>
                     <%
                         Long orderId = null;
@@ -383,9 +406,12 @@
                                               + "VALUES (?, ?, ?, ?, ?, ?, 'NO')";
                             String updateStockSql = "UPDATE cropinventory SET stockQuantity = stockQuantity - ? "
                                                    + "WHERE inventoryID = ? AND stockQuantity >= ?";
+                            String paymentSql = "INSERT INTO payments (orderID, paymentMethod, paymentAmount, paymentStatus, paymentDate) "
+                                               + "VALUES (?, ?, ?, ?, NOW())";
 
                             try (PreparedStatement detailPs = conn.prepareStatement(detailSql);
-                                 PreparedStatement stockPs = conn.prepareStatement(updateStockSql)) {
+                                 PreparedStatement stockPs = conn.prepareStatement(updateStockSql);
+                                 PreparedStatement paymentPs = conn.prepareStatement(paymentSql)) {
                                 for (CheckoutItem item : items) {
                                     detailPs.setLong(1, orderId);
                                     detailPs.setInt(2, item.cropId);
@@ -404,6 +430,14 @@
                                         throw new Exception("Insufficient stock to fulfill " + item.cropName);
                                     }
                                 }
+
+                                String methodLabel = "COD".equalsIgnoreCase(paymentMethod) ? "COD" : (cardType != null && !cardType.trim().isEmpty() ? cardType.trim() : "Card");
+                                String statusLabel = "COD".equalsIgnoreCase(paymentMethod) ? "unpaid" : "paid";
+                                paymentPs.setLong(1, orderId);
+                                paymentPs.setString(2, methodLabel);
+                                paymentPs.setBigDecimal(3, totalAmount);
+                                paymentPs.setString(4, statusLabel);
+                                paymentPs.executeUpdate();
                             }
 
                             conn.commit();
@@ -424,6 +458,7 @@
                     <% } else { %>
                         <p style="color:#15803d;font-weight:600;">Order created successfully. Order ID: <%= orderId != null ? orderId : "N/A" %></p>
                         <p class="muted">Client ID: <%= clientId %> | Delivery City ID: <%= deliveryCityId %> | Address: <%= esc(deliveryAddress) %></p>
+                        <p><a href="clientReceipt.jsp?orderID=<%= orderId %>&clientID=<%= clientId %>">View receipt</a></p>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -445,11 +480,12 @@
                                         <td><%= item.quantity %></td>
                                         <td><%= item.requestedQuantity %></td>
                                         <td>PHP <%= item.price %></td>
-                                        <td><%= item.depositedDate != null ? esc(item.depositedDate.toString()) : "Not set" %></td>
-                                    </tr>
-                                <% } %>
-                            </tbody>
-                        </table>
+                                    <td><%= item.depositedDate != null ? esc(item.depositedDate.toString()) : "Not set" %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                        <p class="total">Order total: PHP <%= totalAmount %></p>
                     <% } %>
                 <% } %>
             <% } %>

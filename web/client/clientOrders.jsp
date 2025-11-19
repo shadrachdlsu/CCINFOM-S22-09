@@ -27,15 +27,29 @@
         String gradeName;
         String farmerName;
         BigDecimal lineTotal;
+        String paymentMethod;
+        String paymentStatus;
+    }
+
+    private static class ProductSummary {
+        String cropName;
+        long orderLines;
+        long totalQuantity;
+        BigDecimal totalAmount;
     }
 %>
 <%
     String clientIdParam = request.getParameter("clientID");
     Integer clientId = null;
     String error = null;
+    String startDateParam = request.getParameter("startDate");
+    String endDateParam = request.getParameter("endDate");
+    java.sql.Date startDate = null;
+    java.sql.Date endDate = null;
     List<OrderRow> rows = new ArrayList<>();
     Map<Long, BigDecimal> orderTotals = new LinkedHashMap<>();
     BigDecimal grandTotal = BigDecimal.ZERO;
+    List<ProductSummary> summaries = new ArrayList<>();
 
     try {
         clientId = Integer.parseInt(clientIdParam != null ? clientIdParam.trim() : "");
@@ -45,22 +59,58 @@
 
     if (error == null && clientId != null) {
         try {
+            if (startDateParam != null && !startDateParam.trim().isEmpty()) {
+                startDate = java.sql.Date.valueOf(startDateParam.trim());
+            }
+            if (endDateParam != null && !endDateParam.trim().isEmpty()) {
+                endDate = java.sql.Date.valueOf(endDateParam.trim());
+            }
+        } catch (IllegalArgumentException ex) {
+            error = "Invalid date range.";
+        }
+    }
+
+    if (error == null && clientId != null) {
+        try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            String sql = "SELECT o.orderID, o.orderDate, o.statusID, o.remarks, o.deliveryAddress, o.deliveryCityID, "
-                       + "od.orderQuantity, od.orderPrice, cr.cropName, f.name AS farmerName "
-                       + "FROM orders o "
-                       + "JOIN orderdetails od ON od.orderID = o.orderID "
-                       + "LEFT JOIN crops cr ON od.cropID = cr.cropID "
-                       + "LEFT JOIN farmers f ON od.farmerID = f.farmerID "
-                       + "WHERE o.clientID = ? "
-                       + "ORDER BY o.orderDate DESC, o.orderID DESC";
+            StringBuilder sql = new StringBuilder();
+            sql.append("SELECT o.orderID, o.orderDate, o.statusID, o.remarks, o.deliveryAddress, o.deliveryCityID, ")
+               .append("od.orderQuantity, od.orderPrice, cr.cropName, f.name AS farmerName, cg.gradeName, ")
+               .append("(SELECT paymentMethod FROM payments p WHERE p.orderID = o.orderID ORDER BY p.paymentDate DESC LIMIT 1) AS paymentMethod, ")
+               .append("(SELECT paymentStatus FROM payments p WHERE p.orderID = o.orderID ORDER BY p.paymentDate DESC LIMIT 1) AS paymentStatus ")
+               .append("FROM orders o ")
+               .append("JOIN orderdetails od ON od.orderID = o.orderID ")
+               .append("LEFT JOIN crops cr ON od.cropID = cr.cropID ")
+               .append("LEFT JOIN farmers f ON od.farmerID = f.farmerID ")
+               .append("LEFT JOIN (")
+               .append("    SELECT ci.cropID, ci.farmerID, ci.price, MAX(ci.cropGrade) AS cropGrade ")
+               .append("    FROM cropinventory ci ")
+               .append("    GROUP BY ci.cropID, ci.farmerID, ci.price")
+               .append(") inv ON inv.cropID = od.cropID AND inv.farmerID = od.farmerID AND inv.price = od.orderPrice ")
+               .append("LEFT JOIN cropgrades cg ON inv.cropGrade = cg.gradeID ")
+               .append("WHERE o.clientID = ? ");
+            List<Object> params = new ArrayList<>();
+            params.add(clientId);
+            if (startDate != null) {
+                sql.append("AND o.orderDate >= ? ");
+                params.add(startDate);
+            }
+            if (endDate != null) {
+                sql.append("AND o.orderDate <= ? ");
+                params.add(endDate);
+            }
+            sql.append("ORDER BY o.orderDate DESC, o.orderID DESC");
 
             try (Connection conn = DriverManager.getConnection(
                      "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
                      "root",
                      "p@ssword");
-                 PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setInt(1, clientId);
+                 PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+                int idx = 1;
+                for (Object p : params) {
+                    if (p instanceof Integer) ps.setInt(idx++, (Integer) p);
+                    else if (p instanceof java.sql.Date) ps.setDate(idx++, (java.sql.Date) p);
+                }
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         OrderRow r = new OrderRow();
@@ -73,14 +123,55 @@
                         r.quantity = rs.getInt("orderQuantity");
                         r.price = rs.getInt("orderPrice");
                         r.cropName = rs.getString("cropName");
-                        r.gradeName = null;
+                        r.gradeName = rs.getString("gradeName");
                         r.farmerName = rs.getString("farmerName");
+                        r.paymentMethod = rs.getString("paymentMethod");
+                        r.paymentStatus = rs.getString("paymentStatus");
                         r.lineTotal = BigDecimal.valueOf((long) r.price * r.quantity);
                         rows.add(r);
 
                         orderTotals.putIfAbsent(r.orderId, BigDecimal.ZERO);
                         orderTotals.put(r.orderId, orderTotals.get(r.orderId).add(r.lineTotal));
                         grandTotal = grandTotal.add(r.lineTotal);
+                    }
+                }
+
+                StringBuilder summarySql = new StringBuilder();
+                summarySql.append("SELECT cr.cropName AS cropName, ")
+                          .append("SUM(od.orderQuantity) AS totalQuantity, ")
+                          .append("SUM(od.orderQuantity * od.orderPrice) AS totalAmount, ")
+                          .append("COUNT(*) AS orderLines ")
+                          .append("FROM orders o ")
+                          .append("JOIN orderdetails od ON od.orderID = o.orderID ")
+                          .append("LEFT JOIN crops cr ON od.cropID = cr.cropID ")
+                          .append("WHERE o.clientID = ? ");
+                List<Object> summaryParams = new ArrayList<>();
+                summaryParams.add(clientId);
+                if (startDate != null) {
+                    summarySql.append("AND o.orderDate >= ? ");
+                    summaryParams.add(startDate);
+                }
+                if (endDate != null) {
+                    summarySql.append("AND o.orderDate <= ? ");
+                    summaryParams.add(endDate);
+                }
+                summarySql.append("GROUP BY cr.cropName ORDER BY totalAmount DESC");
+
+                try (PreparedStatement ps2 = conn.prepareStatement(summarySql.toString())) {
+                    int idx2 = 1;
+                    for (Object p : summaryParams) {
+                        if (p instanceof Integer) ps2.setInt(idx2++, (Integer) p);
+                        else if (p instanceof java.sql.Date) ps2.setDate(idx2++, (java.sql.Date) p);
+                    }
+                    try (ResultSet rs2 = ps2.executeQuery()) {
+                        while (rs2.next()) {
+                            ProductSummary s = new ProductSummary();
+                            s.cropName = rs2.getString("cropName");
+                            s.orderLines = rs2.getLong("orderLines");
+                            s.totalQuantity = rs2.getLong("totalQuantity");
+                            s.totalAmount = rs2.getBigDecimal("totalAmount");
+                            summaries.add(s);
+                        }
                     }
                 }
             }
@@ -160,6 +251,31 @@
             .table tbody tr:nth-child(odd) td {
                 background: rgba(0, 0, 0, 0.02);
             }
+            .item-title {
+                font-weight: 600;
+                letter-spacing: -0.01em;
+            }
+            .item-meta {
+                margin-top: 0.35rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.2rem;
+            }
+            .item-meta .muted {
+                margin: 0;
+                font-size: 0.85rem;
+            }
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.15rem 0.6rem;
+                border-radius: 999px;
+                font-size: 0.8rem;
+                font-weight: 600;
+                background: rgba(37, 99, 235, 0.12);
+                color: #1d4ed8;
+                width: fit-content;
+            }
             .total {
                 margin-top: 1rem;
                 font-weight: 700;
@@ -183,6 +299,12 @@
             <% } else if (rows.isEmpty()) { %>
                 <p class="muted">No orders found.</p>
             <% } else { %>
+                <form method="get" action="clientOrders.jsp" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+                    <input type="hidden" name="clientID" value="<%= clientId %>">
+                    <label>Start date<br><input type="date" name="startDate" value="<%= esc(startDateParam != null ? startDateParam : "") %>"></label>
+                    <label>End date<br><input type="date" name="endDate" value="<%= esc(endDateParam != null ? endDateParam : "") %>"></label>
+                    <button type="submit" class="back">Filter</button>
+                </form>
                 <table class="table">
                     <thead>
                         <tr>
@@ -192,6 +314,8 @@
                             <th>Qty</th>
                             <th>Price</th>
                             <th>Line total</th>
+                            <th>Payment</th>
+                            <th>Receipt</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -200,19 +324,54 @@
                                 <td>#<%= r.orderId %></td>
                                 <td><%= r.orderDate != null ? r.orderDate.toString() : "N/A" %></td>
                                 <td>
-                                    <%= esc(r.cropName != null ? r.cropName : "Crop") %>
-                                    <% if (r.gradeName != null) { %>
-                                        (<%= esc(r.gradeName) %>)
-                                    <% } %>
+                                    <div class="item-title"><%= esc(r.cropName != null ? r.cropName : "Crop") %></div>
+                                    <div class="item-meta">
+                                        <span class="pill">Grade: <%= esc(r.gradeName != null ? r.gradeName : "Not tagged") %></span>
+                                        <span class="muted">Farmer: <%= esc(r.farmerName != null ? r.farmerName : "Unknown") %></span>
+                                    </div>
                                 </td>
                                 <td><%= r.quantity %></td>
                                 <td>PHP <%= r.price %></td>
                                 <td>PHP <%= r.lineTotal %></td>
+                                <td>
+                                    <strong><%= esc(r.paymentMethod != null ? r.paymentMethod : "N/A") %></strong><br>
+                                    <span class="muted"><%= esc(r.paymentStatus != null ? r.paymentStatus : "unknown") %></span>
+                                </td>
+                                <td>
+                                    <a href="clientReceipt.jsp?orderID=<%= r.orderId %>&clientID=<%= clientId %>">Receipt</a>
+                                </td>
                             </tr>
                         <% } %>
                     </tbody>
                 </table>
                 <p class="total">Total paid: PHP <%= grandTotal %></p>
+                <h2 style="margin-top:1.5rem;">Totals by product</h2>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Times ordered</th>
+                            <th>Total quantity</th>
+                            <th>Total spent (PHP)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (summaries.isEmpty()) { %>
+                            <tr>
+                                <td colspan="4" class="muted">No summary data available.</td>
+                            </tr>
+                        <% } else { %>
+                            <% for (ProductSummary s : summaries) { %>
+                                <tr>
+                                    <td><%= esc(s.cropName != null ? s.cropName : "Unknown") %></td>
+                                    <td><%= s.orderLines %></td>
+                                    <td><%= s.totalQuantity %></td>
+                                    <td>PHP <%= s.totalAmount != null ? s.totalAmount : BigDecimal.ZERO %></td>
+                                </tr>
+                            <% } %>
+                        <% } %>
+                    </tbody>
+                </table>
             <% } %>
 
             <a class="back" href="clientViewSelf.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">Back to profile</a>
