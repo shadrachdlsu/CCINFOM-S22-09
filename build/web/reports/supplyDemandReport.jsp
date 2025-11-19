@@ -283,7 +283,24 @@
 </head>
 <body>
     <main>
-        <h1>Supply &amp; Demand Report</h1>
+        
+        <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+            <a href="reports.html" style="
+                display:inline-block;
+                padding:0.6rem 1rem;
+                border:none;
+                border-radius:8px;
+                background:var(--accent);
+                color:#fff;
+                font-weight:700;
+                font-size:1.4rem;
+                cursor:pointer;
+                text-decoration:none;
+            ">&lt;</a>
+
+            <h1 style="margin:0;">Supply &amp; Demand Report</h1>
+        </div>
+        
         <p class="muted">Filter by region, crop, or date range. Shows inventory by region and total ordered per crop.</p>
 
         <form method="get" action="supplyDemandReport.jsp" style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">

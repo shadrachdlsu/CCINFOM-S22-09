@@ -1,6 +1,10 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.sql.*" %>
 <%@ page import="java.util.*" %>
+<%@ page import="java.math.BigDecimal" %>
+<%@ page import="logistics.LogisticsService" %>
+<%@ page import="logistics.LogisticsService.OrderRow" %>
+<%@ page import="logistics.LogisticsService.WarehouseStop" %>
+<%@ page import="logistics.LogisticsService.LoadResult" %>
 <%!
     private String esc(String value) {
         if (value == null) return "";
@@ -8,18 +12,6 @@
                     .replace("<", "&lt;")
                     .replace(">", "&gt;")
                     .replace("\"", "&quot;");
-    }
-
-    private static class OrderRow {
-        long orderId;
-        java.sql.Date orderDate;
-        String clientName;
-        String deliveryCity;
-        String address;
-        String statusName;
-        int statusId;
-        int totalQty;
-        int totalPrice;
     }
 %>
 <%
@@ -36,41 +28,28 @@
     List<OrderRow> unclaimed = new ArrayList<>();
     List<OrderRow> myOrders = new ArrayList<>();
     Map<Integer, String> statusMap = new LinkedHashMap<>();
+    Map<Long, List<WarehouseStop>> warehousesByOrder = new HashMap<>();
+    Integer maxCapacity = null;
+    int currentLoad = 0;
+    String vehicleTypeName = null;
 
     if (error == null && "POST".equalsIgnoreCase(request.getMethod())) {
         String action = request.getParameter("action");
         String orderIdParam = request.getParameter("orderID");
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            try (Connection conn = DriverManager.getConnection(
-                     "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
-                     "root",
-                     "p@ssword")) {
-                if ("claim".equals(action)) {
-                    long oid = Long.parseLong(orderIdParam);
-                    String claimSql = "UPDATE orders SET logisticID = ? WHERE orderID = ? AND logisticID IS NULL";
-                    try (PreparedStatement ps = conn.prepareStatement(claimSql)) {
-                        ps.setInt(1, logisticId);
-                        ps.setLong(2, oid);
-                        int updated = ps.executeUpdate();
-                        if (updated == 0) {
-                            error = "Order already claimed or not found.";
-                        }
-                    }
-                } else if ("status".equals(action)) {
-                    long oid = Long.parseLong(orderIdParam);
-                    int statusId = Integer.parseInt(request.getParameter("statusID"));
-                    String statusSql = "UPDATE orders SET statusID = ? WHERE orderID = ? AND logisticID = ?";
-                    try (PreparedStatement ps = conn.prepareStatement(statusSql)) {
-                        ps.setInt(1, statusId);
-                        ps.setLong(2, oid);
-                        ps.setInt(3, logisticId);
-                        int updated = ps.executeUpdate();
-                        if (updated == 0) {
-                            error = "Unable to update status for this order.";
-                        }
-                    }
-                }
+            LogisticsService svc = new LogisticsService();
+            if ("claim".equals(action)) {
+                long oid = Long.parseLong(orderIdParam);
+                error = svc.claimOrder(logisticId, oid);
+            } else if ("status".equals(action)) {
+                long oid = Long.parseLong(orderIdParam);
+                int statusId = Integer.parseInt(request.getParameter("statusID"));
+                error = svc.updateStatus(logisticId, oid, statusId);
+            } else if ("payment".equals(action)) {
+                long oid = Long.parseLong(orderIdParam);
+                String paymentStatus = request.getParameter("paymentStatus");
+                String method = request.getParameter("paymentMethod");
+                error = svc.updatePayment(logisticId, oid, paymentStatus, method);
             }
         } catch (Exception ex) {
             error = ex.getMessage();
@@ -79,71 +58,17 @@
 
     if (error == null && logisticId != null) {
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            try (Connection conn = DriverManager.getConnection(
-                     "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
-                     "root",
-                     "p@ssword")) {
-
-                // status list
-                try (PreparedStatement ps = conn.prepareStatement("SELECT orderStatusID, orderStatusName FROM orderstatus");
-                     ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        statusMap.put(rs.getInt("orderStatusID"), rs.getString("orderStatusName"));
-                    }
-                }
-
-                String baseSelect = "SELECT o.orderID, o.orderDate, o.statusID, o.deliveryAddress, ci.cityName AS deliveryCity, "
-                                  + "c.name AS clientName, "
-                                  + "(SELECT SUM(od.orderQuantity) FROM orderdetails od WHERE od.orderID = o.orderID) AS totalQty, "
-                                  + "(SELECT SUM(od.orderQuantity * od.orderPrice) FROM orderdetails od WHERE od.orderID = o.orderID) AS totalPrice "
-                                  + "FROM orders o "
-                                  + "LEFT JOIN clients c ON o.clientID = c.clientID "
-                                  + "LEFT JOIN city ci ON o.deliveryCityID = ci.cityID ";
-
-                // unclaimed
-                String unclaimedSql = baseSelect + "WHERE o.logisticID IS NULL ORDER BY o.orderDate DESC, o.orderID DESC";
-                try (PreparedStatement ps = conn.prepareStatement(unclaimedSql);
-                     ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        OrderRow r = new OrderRow();
-                        r.orderId = rs.getLong("orderID");
-                        r.orderDate = rs.getDate("orderDate");
-                        r.statusId = rs.getInt("statusID");
-                        r.statusName = statusMap.getOrDefault(r.statusId, "Unknown");
-                        r.deliveryCity = rs.getString("deliveryCity");
-                        r.address = rs.getString("deliveryAddress");
-                        r.clientName = rs.getString("clientName");
-                        r.totalQty = rs.getObject("totalQty") != null ? rs.getInt("totalQty") : 0;
-                        r.totalPrice = rs.getObject("totalPrice") != null ? rs.getInt("totalPrice") : 0;
-                        unclaimed.add(r);
-                    }
-                }
-
-                // my orders
-                String mySql = baseSelect + "WHERE o.logisticID = ? ORDER BY o.orderDate DESC, o.orderID DESC";
-                try (PreparedStatement ps = conn.prepareStatement(mySql)) {
-                    ps.setInt(1, logisticId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            OrderRow r = new OrderRow();
-                            r.orderId = rs.getLong("orderID");
-                            r.orderDate = rs.getDate("orderDate");
-                            r.statusId = rs.getInt("statusID");
-                            r.statusName = statusMap.getOrDefault(r.statusId, "Unknown");
-                            r.deliveryCity = rs.getString("deliveryCity");
-                            r.address = rs.getString("deliveryAddress");
-                            r.clientName = rs.getString("clientName");
-                            r.totalQty = rs.getObject("totalQty") != null ? rs.getInt("totalQty") : 0;
-                            r.totalPrice = rs.getObject("totalPrice") != null ? rs.getInt("totalPrice") : 0;
-                            // hide completed/closed orders from current list
-                            boolean isDone = "completed".equalsIgnoreCase(r.statusName) || r.statusId == 4;
-                            if (!isDone) {
-                                myOrders.add(r);
-                            }
-                        }
-                    }
-                }
+            LogisticsService svc = new LogisticsService();
+            LoadResult data = svc.loadData(logisticId);
+            error = data.error;
+            if (error == null) {
+                unclaimed = data.unclaimed;
+                myOrders = data.myOrders;
+                statusMap = data.statusMap;
+                warehousesByOrder = data.warehousesByOrder;
+                maxCapacity = data.maxCapacity;
+                currentLoad = data.currentLoad;
+                vehicleTypeName = data.vehicleTypeName;
             }
         } catch (Exception ex) {
             error = ex.getMessage();
@@ -155,21 +80,12 @@
     <head>
         <meta charset="UTF-8">
         <title>Logistics Orders</title>
-        <style>
-            body { font-family: Arial, sans-serif; max-width: 1000px; margin: 32px auto; }
-            h2 { margin-top: 24px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-            th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
-            th { background: #f6f7fb; }
-            .muted { color: #6b7280; }
-            .actions form { display: inline; }
-            .btn { padding: 6px 10px; border-radius: 6px; border: 1px solid #222; background: #2563eb; color:#fff; cursor:pointer; }
-            .btn.secondary { background:#f3f4f6; color:#111; }
-        </style>
+        <link rel="stylesheet" href="logisticsOrderView.css">
     </head>
     <body>
         <h1>Logistics Orders</h1>
         <p class="muted">Logistics ID: <%= logisticId != null ? logisticId : "N/A" %></p>
+        <p class="muted">Load: <%= currentLoad %> <%= maxCapacity != null ? "/ " + maxCapacity : "" %><%= vehicleTypeName != null ? " (" + esc(vehicleTypeName) + ")" : "" %></p>
         <p><a href="logisticsView.jsp?<%= logisticId != null ? "logisticID=" + logisticId : "" %>">My logistics profile</a></p>
 
         <% if (error != null) { %>
@@ -185,9 +101,12 @@
                             <th>Order</th>
                             <th>Date</th>
                             <th>Client</th>
-                            <th>City</th>
+                            <th>Warehouses</th>
+                            <th>Delivery</th>
                             <th>Qty</th>
                             <th>Total</th>
+                            <th>Payment</th>
+                            <th>Receipt</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -197,9 +116,43 @@
                                 <td>#<%= r.orderId %></td>
                                 <td><%= r.orderDate != null ? r.orderDate.toString() : "N/A" %></td>
                                 <td><%= esc(r.clientName) %></td>
-                                <td><%= esc(r.deliveryCity) %></td>
+                                <td>
+                                    <%
+                                        List<WarehouseStop> stops = warehousesByOrder.get(r.orderId);
+                                        if (stops == null || stops.isEmpty()) {
+                                    %>
+                                        <span class="muted">Not set</span>
+                                    <%
+                                        } else {
+                                            for (WarehouseStop ws : stops) {
+                                    %>
+                                        <div>
+                                            <strong><%= esc(ws.city != null ? ws.city : "Warehouse") %></strong>
+                                            <% if (ws.address != null) { %><br><span class="muted"><%= esc(ws.address) %></span><% } %>
+                                            <% if (ws.name != null) { %><br><span class="muted"><%= esc(ws.name) %></span><% } %>
+                                        </div>
+                                    <%
+                                            }
+                                        }
+                                    %>
+                                </td>
+                                <td>
+                                    <%= esc(r.deliveryCity != null ? r.deliveryCity : "Unknown") %>
+                                    <% if (r.address != null) { %><br><span class="muted"><%= esc(r.address) %></span><% } %>
+                                </td>
                                 <td><%= r.totalQty %></td>
                                 <td>PHP <%= r.totalPrice %></td>
+                                <td>
+                                    <div><strong><%= esc(r.paymentMethod != null ? r.paymentMethod : "N/A") %></strong></div>
+                                    <div class="muted"><%= esc(r.paymentStatus != null ? r.paymentStatus : "unknown") %></div>
+                                </td>
+                                <td>
+                                    <% if (r.paymentMethod != null && "cod".equalsIgnoreCase(r.paymentMethod)) { %>
+                                        <a href="logisticsReceipt.jsp?orderID=<%= r.orderId %>&logisticID=<%= logisticId %>">Receipt</a>
+                                    <% } else { %>
+                                        <span class="muted">N/A</span>
+                                    <% } %>
+                                </td>
                                 <td class="actions">
                                     <form method="post" action="logisticsOrderView.jsp?logisticID=<%= logisticId %>">
                                         <input type="hidden" name="orderID" value="<%= r.orderId %>">
@@ -223,10 +176,13 @@
                             <th>Order</th>
                             <th>Date</th>
                             <th>Client</th>
-                            <th>City</th>
+                            <th>Warehouses</th>
+                            <th>Delivery</th>
                             <th>Qty</th>
                             <th>Total</th>
                             <th>Status</th>
+                            <th>Payment</th>
+                            <th>Receipt</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -235,7 +191,30 @@
                                 <td>#<%= r.orderId %></td>
                                 <td><%= r.orderDate != null ? r.orderDate.toString() : "N/A" %></td>
                                 <td><%= esc(r.clientName) %></td>
-                                <td><%= esc(r.deliveryCity) %></td>
+                                <td>
+                                    <%
+                                        List<WarehouseStop> stops = warehousesByOrder.get(r.orderId);
+                                        if (stops == null || stops.isEmpty()) {
+                                    %>
+                                        <span class="muted">Not set</span>
+                                    <%
+                                        } else {
+                                            for (WarehouseStop ws : stops) {
+                                    %>
+                                        <div>
+                                            <strong><%= esc(ws.city != null ? ws.city : "Warehouse") %></strong>
+                                            <% if (ws.address != null) { %><br><span class="muted"><%= esc(ws.address) %></span><% } %>
+                                            <% if (ws.name != null) { %><br><span class="muted"><%= esc(ws.name) %></span><% } %>
+                                        </div>
+                                    <%
+                                            }
+                                        }
+                                    %>
+                                </td>
+                                <td>
+                                    <%= esc(r.deliveryCity != null ? r.deliveryCity : "Unknown") %>
+                                    <% if (r.address != null) { %><br><span class="muted"><%= esc(r.address) %></span><% } %>
+                                </td>
                                 <td><%= r.totalQty %></td>
                                 <td>PHP <%= r.totalPrice %></td>
                                 <td>
@@ -243,12 +222,46 @@
                                         <input type="hidden" name="orderID" value="<%= r.orderId %>">
                                         <input type="hidden" name="action" value="status">
                                         <select name="statusID">
-                                            <% for (Map.Entry<Integer,String> e : statusMap.entrySet()) { %>
-                                                <option value="<%= e.getKey() %>" <%= e.getKey() == r.statusId ? "selected" : "" %>><%= esc(e.getValue()) %></option>
+                                            <% 
+                                                boolean paymentCleared = r.paymentStatus != null && "paid".equalsIgnoreCase(r.paymentStatus);
+                                                for (Map.Entry<Integer,String> e : statusMap.entrySet()) {
+                                                    String label = e.getValue();
+                                                    if ("selecting driver".equalsIgnoreCase(label)) { continue; }
+                                                    boolean isCompleteStatus = label != null && (label.toLowerCase().contains("complete") || "delivered".equalsIgnoreCase(label));
+                                                    String disableAttr = (isCompleteStatus && !paymentCleared) ? "disabled" : "";
+                                                    String titleAttr = (isCompleteStatus && !paymentCleared) ? "title=\"Set payment to paid before completing\"" : "";
+                                            %>
+                                                <option value="<%= e.getKey() %>" <%= e.getKey() == r.statusId ? "selected" : "" %> <%= disableAttr %> <%= titleAttr %>><%= esc(label) %></option>
                                             <% } %>
                                         </select>
-                                        <button type="submit" class="btn secondary">Update</button>
+                                        <button type="submit" class="btn secondary" onclick="return confirm('Update status for order #<%= r.orderId %>?');">Update</button>
                                     </form>
+                                    <% if (r.paymentStatus == null || !"paid".equalsIgnoreCase(r.paymentStatus)) { %>
+                                        <div class="muted" style="margin-top:4px;">Complete/Delivered requires payment marked as paid.</div>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <form method="post" action="logisticsOrderView.jsp?logisticID=<%= logisticId %>" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                                        <input type="hidden" name="orderID" value="<%= r.orderId %>">
+                                        <input type="hidden" name="action" value="payment">
+                                        <input type="hidden" name="paymentMethod" value="<%= r.paymentMethod != null ? esc(r.paymentMethod) : "" %>">
+                                        <select name="paymentStatus">
+                                            <option value="paid" <%= "paid".equalsIgnoreCase(r.paymentStatus) ? "selected" : "" %>>Paid</option>
+                                            <option value="unpaid" <%= "unpaid".equalsIgnoreCase(r.paymentStatus) ? "selected" : "" %>>Unpaid</option>
+                                        </select>
+                                        <span class="muted"><%= r.paymentMethod != null ? esc(r.paymentMethod) : "Method?" %></span>
+                                        <button type="submit" class="btn secondary" onclick="return confirm('Update payment for order #<%= r.orderId %>?');">Save</button>
+                                    </form>
+                                    <div class="muted" style="margin-top:4px;">
+                                        Amount: <%= r.paymentAmount != null ? r.paymentAmount : "N/A" %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <% if (r.paymentMethod != null && "cod".equalsIgnoreCase(r.paymentMethod)) { %>
+                                        <a href="logisticsReceipt.jsp?orderID=<%= r.orderId %>&logisticID=<%= logisticId %>">Receipt</a>
+                                    <% } else { %>
+                                        <span class="muted">N/A</span>
+                                    <% } %>
                                 </td>
                             </tr>
                         <% } %>

@@ -25,14 +25,16 @@
             .replace("\n", " ");
     }
 
-    private static class InventoryItem {
-        int inventoryId;
+    private static class OrderItem {
+        long orderDetailId;
+        long orderId;
+        java.sql.Date orderDate;
         String cropName;
-        String gradeName;
-        String farmerName;
         int quantity;
         int price;
-        java.sql.Date depositedDate;
+        int lineTotal;
+        String statusName;
+        String farmerPaid;
     }
 %>
 <% 
@@ -40,6 +42,34 @@
     Integer farmerId = null;
     String farmerName = null;
     String farmerError = null;
+    String actionMessage = null;
+    String filterError = null;
+
+    String searchTerm = request.getParameter("search");
+    String unpaidOnlyParam = request.getParameter("unpaidOnly");
+    String startDateParam = request.getParameter("startDate");
+    String endDateParam = request.getParameter("endDate");
+    boolean unpaidOnly = "1".equals(unpaidOnlyParam);
+    java.sql.Date startDateFilter = null;
+    java.sql.Date endDateFilter = null;
+
+    try {
+        if (startDateParam != null && !startDateParam.trim().isEmpty()) {
+            startDateFilter = java.sql.Date.valueOf(startDateParam.trim());
+        }
+        if (endDateParam != null && !endDateParam.trim().isEmpty()) {
+            endDateFilter = java.sql.Date.valueOf(endDateParam.trim());
+        }
+        if (startDateFilter != null && endDateFilter != null && startDateFilter.after(endDateFilter)) {
+            filterError = "Start date cannot be after end date.";
+            startDateFilter = null;
+            endDateFilter = null;
+        }
+    } catch (IllegalArgumentException ex) {
+        filterError = "Dates must use the YYYY-MM-DD format.";
+        startDateFilter = null;
+        endDateFilter = null;
+    }
 
     try {
         farmerId = Integer.parseInt(farmerIdParam != null ? farmerIdParam.trim() : "");
@@ -70,37 +100,103 @@
         farmerError = ex.getMessage();
     }
 
-    List<InventoryItem> inventoryItems = new ArrayList<>();
+    // Claim unpaid line
+    String claimDetailParam = request.getParameter("claimDetailID");
+    if (claimDetailParam != null && farmerId != null && farmerError == null) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            String updateSql = "UPDATE orderdetails SET farmerPaid = 'Yes' WHERE orderCropsID = ? AND farmerID = ?";
+            try (Connection conn = DriverManager.getConnection(
+                     "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
+                     "root",
+                     "p@ssword");
+                 PreparedStatement ps = conn.prepareStatement(updateSql)) {
+                ps.setLong(1, Long.parseLong(claimDetailParam));
+                ps.setInt(2, farmerId);
+                int rows = ps.executeUpdate();
+                if (rows > 0) {
+                    actionMessage = "Line marked as claimed.";
+                } else {
+                    actionMessage = "No line updated. It may already be claimed.";
+                }
+            }
+        } catch (Exception ex) {
+            actionMessage = "Claim failed: " + ex.getMessage();
+        }
+    }
+
+    List<OrderItem> orderItems = new ArrayList<>();
     String error = null;
 
     try {
-        Class.forName("com.mysql.cj.jdbc.Driver");
-        String inventorySql = "SELECT ci.inventoryID, ci.stockQuantity, ci.price, ci.depositedDate, "
-                            + "cr.cropName, cg.gradeName, f.name AS farmerName "
-                            + "FROM cropinventory ci "
-                            + "INNER JOIN crops cr ON ci.cropID = cr.cropID "
-                            + "LEFT JOIN cropgrades cg ON ci.cropGrade = cg.gradeID "
-                            + "LEFT JOIN farmers f ON ci.farmerID = f.farmerID "
-                            + "WHERE ci.stockQuantity > 0 "
-                            + "ORDER BY cr.cropName, cg.gradeName, ci.depositedDate DESC";
+        if (farmerId != null && farmerError == null) {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            StringBuilder ordersSql = new StringBuilder(
+                "SELECT od.orderCropsID, o.orderID, o.orderDate, os.orderStatusName, "
+              + "od.orderQuantity, od.orderPrice, od.farmerPaid, cr.cropName "
+              + "FROM orders o "
+              + "JOIN orderdetails od ON od.orderID = o.orderID "
+              + "LEFT JOIN orderstatus os ON os.orderStatusID = o.statusID "
+              + "LEFT JOIN crops cr ON od.cropID = cr.cropID "
+              + "WHERE od.farmerID = ? "
+            );
 
-        try (Connection conn = DriverManager.getConnection(
-                 "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
-                 "root",
-                 "p@ssword");
-             PreparedStatement invPs = conn.prepareStatement(inventorySql);
-             ResultSet invRs = invPs.executeQuery()) {
+            List<Object> params = new ArrayList<>();
+            params.add(farmerId);
 
-            while (invRs.next()) {
-                InventoryItem item = new InventoryItem();
-                item.inventoryId = invRs.getInt("inventoryID");
-                item.cropName = invRs.getString("cropName");
-                item.gradeName = invRs.getString("gradeName");
-                item.farmerName = invRs.getString("farmerName");
-                item.quantity = invRs.getInt("stockQuantity");
-                item.price = invRs.getInt("price");
-                item.depositedDate = invRs.getDate("depositedDate");
-                inventoryItems.add(item);
+            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+                String like = "%" + searchTerm.trim().toLowerCase() + "%";
+                ordersSql.append("AND (LOWER(cr.cropName) LIKE ? OR LOWER(os.orderStatusName) LIKE ? OR CAST(o.orderID AS CHAR) LIKE ?) ");
+                params.add(like);
+                params.add(like);
+                params.add(like);
+            }
+
+            if (unpaidOnly) {
+                ordersSql.append("AND (od.farmerPaid IS NULL OR LOWER(od.farmerPaid) <> 'yes') ");
+            }
+
+            if (filterError == null && startDateFilter != null) {
+                ordersSql.append("AND o.orderDate >= ? ");
+                params.add(startDateFilter);
+            }
+            if (filterError == null && endDateFilter != null) {
+                ordersSql.append("AND o.orderDate <= ? ");
+                params.add(endDateFilter);
+            }
+
+            ordersSql.append("ORDER BY o.orderDate DESC, o.orderID DESC");
+
+            try (Connection conn = DriverManager.getConnection(
+                     "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
+                     "root",
+                     "p@ssword");
+                 PreparedStatement ps = conn.prepareStatement(ordersSql.toString())) {
+                int idx = 1;
+                for (Object param : params) {
+                    if (param instanceof Integer) {
+                        ps.setInt(idx++, (Integer) param);
+                    } else if (param instanceof java.sql.Date) {
+                        ps.setDate(idx++, (java.sql.Date) param);
+                    } else {
+                        ps.setString(idx++, param.toString());
+                    }
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        OrderItem item = new OrderItem();
+                        item.orderDetailId = rs.getLong("orderCropsID");
+                        item.orderId = rs.getLong("orderID");
+                        item.orderDate = rs.getDate("orderDate");
+                        item.cropName = rs.getString("cropName");
+                        item.quantity = rs.getInt("orderQuantity");
+                        item.price = rs.getInt("orderPrice");
+                        item.lineTotal = item.quantity * item.price;
+                        item.statusName = rs.getString("orderStatusName");
+                        item.farmerPaid = rs.getString("farmerPaid");
+                        orderItems.add(item);
+                    }
+                }
             }
         }
     } catch (Exception ex) {
@@ -111,7 +207,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Farmer Crop View</title>
+        <title>Farmer Orders</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             :root {
@@ -202,6 +298,67 @@
             }
 
             .link-button:active { transform: translateY(1px); }
+
+            .filters {
+                display: grid;
+                gap: 0.8rem;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                background: rgba(0,0,0,0.02);
+                border: 1px solid var(--border);
+                padding: 0.75rem;
+                border-radius: 12px;
+                margin-bottom: 1rem;
+            }
+
+            .filters label {
+                display: block;
+                font-weight: 700;
+                margin-bottom: 0.35rem;
+                color: var(--text);
+            }
+
+            .filters input[type="text"],
+            .filters input[type="date"] {
+                width: 100%;
+                padding: 0.65rem 0.85rem;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                min-height: 44px;
+            }
+
+            .filters .checkbox {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 700;
+                margin-top: 0.4rem;
+            }
+
+            .filters .actions {
+                display: flex;
+                align-items: flex-end;
+                gap: 0.6rem;
+                flex-wrap: wrap;
+            }
+
+            .filters button,
+            .filters a.button {
+                padding: 0.55rem 0.95rem;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: var(--accent);
+                color: #fff;
+                font-weight: 700;
+                cursor: pointer;
+                text-decoration: none;
+            }
+
+            .filters a.button.secondary {
+                background: #e2e8f0;
+                color: #0f172a;
+            }
+
+            .error-text { color:#b91c1c; font-weight:700; }
         </style>
     </head>
     <body>
@@ -215,58 +372,90 @@
                 <% } else { %>
                     <span>Welcome, farmer.</span>
                 <% } %>
-                <%
-                String selfRef = "farmerViewSelf.jsp" + (farmerId != null ? "?farmerID=" + farmerId : "");
-                %>
-                <a class="link-button" href=<%= selfRef %>>Profile view</a>
-            </p>
+            <%
+            String selfRef = "farmerViewSelf.jsp" + (farmerId != null ? "?farmerID=" + farmerId : "");
+            %>
+            <a class="link-button" href=<%= selfRef %>>Profile view</a>
+        </p>
+
+        <% if (actionMessage != null) { %>
+            <p style="color:#166534;font-weight:700;"><%= esc(actionMessage) %></p>
+        <% } %>
+        <% if (filterError != null) { %>
+            <p class="error-text"><%= esc(filterError) %></p>
+        <% } %>
+
+        <% if (farmerId != null && farmerError == null) { %>
+            <form class="filters" method="get" action="farmerView.jsp">
+                <input type="hidden" name="farmerID" value="<%= farmerId %>">
+                <div>
+                    <label for="search">Search (crop/status/order)</label>
+                    <input type="text" id="search" name="search" value="<%= esc(searchTerm) %>" placeholder="e.g. corn, delivered, 1024">
+                </div>
+                <div>
+                    <label for="startDate">Start date</label>
+                    <input type="date" id="startDate" name="startDate" value="<%= esc(startDateParam) %>">
+                </div>
+                <div>
+                    <label for="endDate">End date</label>
+                    <input type="date" id="endDate" name="endDate" value="<%= esc(endDateParam) %>">
+                </div>
+                <div class="checkbox">
+                    <input type="checkbox" id="unpaidOnly" name="unpaidOnly" value="1" <%= unpaidOnly ? "checked" : "" %>>
+                    <label for="unpaidOnly" style="margin:0;">Show unpaid only</label>
+                </div>
+                <div class="actions">
+                    <button type="submit">Apply</button>
+                    <a class="button secondary" href="farmerView.jsp?farmerID=<%= farmerId %>">Clear</a>
+                </div>
+            </form>
+        <% } %>
 
             <% if (error != null) { %>
-                <p style="color:#b91c1c;font-weight:600;">Error loading inventory: <%= esc(error) %></p>
-            <% } else if (inventoryItems.isEmpty()) { %>
-                <p class="muted">No crops are currently available with positive stock.</p>
+                <p style="color:#b91c1c;font-weight:600;">Error loading orders: <%= esc(error) %></p>
+            <% } else if (orderItems.isEmpty()) { %>
+                <p class="muted">No orders found for this farmer.</p>
             <% } else { %>
-                <form method="post" action="FarmerCheckout.jsp">
-                    <input type="hidden" name="farmerID" value="<%= farmerId != null ? farmerId : "" %>">
-                    <table class="inventory-table">
-                        <thead>
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Date</th>
+                            <th>Crop</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Line total</th>
+                            <th>Status</th>
+                            <th>Farmer paid</th>
+                            <th>Claim</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (OrderItem item : orderItems) { %>
                             <tr>
-                                <th style="width:5%;">Select</th>
-                                <th>Crop</th>
-                                <th>Grade</th>
-                                <th>Farmer</th>
-                                <th>Available</th>
-                                <th>Request qty</th>
-                                <th>Price</th>
-                                <th>Deposited</th>
+                                <td>#<%= item.orderId %></td>
+                                <td><%= item.orderDate != null ? esc(item.orderDate.toString()) : "N/A" %></td>
+                                <td><%= esc(item.cropName != null ? item.cropName : "N/A") %></td>
+                                <td><%= item.quantity %></td>
+                                <td>PHP <%= item.price %></td>
+                                <td>PHP <%= item.lineTotal %></td>
+                                <td><%= esc(item.statusName != null ? item.statusName : "Unknown") %></td>
+                                <td><%= "yes".equalsIgnoreCase(item.farmerPaid) ? "Yes" : "No" %></td>
+                                <td>
+                                    <% if (!"yes".equalsIgnoreCase(item.farmerPaid)) { %>
+                                        <form method="post" action="farmerView.jsp" style="margin:0;">
+                                            <input type="hidden" name="farmerID" value="<%= farmerId != null ? farmerId : "" %>">
+                                            <input type="hidden" name="claimDetailID" value="<%= item.orderDetailId %>">
+                                            <button type="submit" style="padding:0.25rem 0.6rem;border:1px solid var(--border);border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;">Claim</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span style="color:#16a34a;font-weight:700;">Already paid</span>
+                                    <% } %>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            <% for (InventoryItem item : inventoryItems) { %>
-                                <tr>
-                                    <td><input type="checkbox" name="inventoryId" value="<%= item.inventoryId %>"></td>
-                                    <td><%= esc(item.cropName) %></td>
-                                    <td><%= esc(item.gradeName != null ? item.gradeName : "N/A") %></td>
-                                    <td><%= esc(item.farmerName != null ? item.farmerName : "N/A") %></td>
-                                    <td><%= item.quantity %></td>
-                                    <td>
-                                        <input type="number"
-                                               name="quantity_<%= item.inventoryId %>"
-                                               value="1"
-                                               min="1"
-                                               max="<%= item.quantity %>"
-                                               style="width:80px;padding:0.25rem 0.4rem;border-radius:8px;border:1px solid var(--border);">
-                                    </td>
-                                    <td>PHP <%= item.price %></td>
-                                    <td><%= item.depositedDate != null ? esc(item.depositedDate.toString()) : "Not set" %></td>
-                                </tr>
-                            <% } %>
-                        </tbody>
-                    </table>
-                    <div style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
-                        <button type="submit" class="link-button" style="background:#16a34a;">Checkout selected</button>
-                    </div>
-                </form>
+                        <% } %>
+                    </tbody>
+                </table>
             <% } %>
         </main>
     </body>

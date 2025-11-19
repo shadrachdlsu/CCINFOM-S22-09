@@ -31,8 +31,11 @@
 %>
 <%
     String logisticIdParam = request.getParameter("logisticID");
+    String startDateParam = request.getParameter("startDate");
+    String endDateParam = request.getParameter("endDate");
     Integer logisticId = null;
     String error = null;
+    String filterError = null;
     String license = null;
     String contactPerson = null;
     String contactNumber = null;
@@ -41,6 +44,10 @@
     String location = null;
     String vehicleType = null;
     String statusLabel = null;
+    Integer maxCapacity = null;
+    int currentLoad = 0;
+    java.sql.Date startDateFilter = null;
+    java.sql.Date endDateFilter = null;
     List<OrderSummary> myOrders = new ArrayList<>();
     List<String> statuses = new ArrayList<>();
     Map<Integer, String> statusMap = new HashMap<>();
@@ -49,6 +56,24 @@
         logisticId = Integer.parseInt(logisticIdParam != null ? logisticIdParam.trim() : "");
     } catch (NumberFormatException ex) {
         error = "Logistics ID is required.";
+    }
+
+    try {
+        if (startDateParam != null && !startDateParam.trim().isEmpty()) {
+            startDateFilter = java.sql.Date.valueOf(startDateParam.trim());
+        }
+        if (endDateParam != null && !endDateParam.trim().isEmpty()) {
+            endDateFilter = java.sql.Date.valueOf(endDateParam.trim());
+        }
+        if (startDateFilter != null && endDateFilter != null && startDateFilter.after(endDateFilter)) {
+            filterError = "Start date cannot be after end date.";
+            startDateFilter = null;
+            endDateFilter = null;
+        }
+    } catch (IllegalArgumentException ex) {
+        filterError = "Dates must use the YYYY-MM-DD format.";
+        startDateFilter = null;
+        endDateFilter = null;
     }
 
     if (error == null) {
@@ -61,7 +86,7 @@
 
                 // logistics info
                 String infoSql = "SELECT l.licenseplate, l.contactPerson, l.contactNumber, l.email, l.address, l.status, "
-                               + "ci.cityName, r.regionName, vt.vehicleTypeName "
+                               + "ci.cityName, r.regionName, vt.vehicleTypeName, vt.loadlimitKG "
                                + "FROM Logistics l "
                                + "INNER JOIN City ci ON l.cityID = ci.cityID "
                                + "LEFT JOIN Region r ON ci.regionID = r.regionID "
@@ -78,9 +103,26 @@
                             address = rs.getString("address");
                             location = formatLocation(rs.getString("cityName"), rs.getString("regionName"));
                             vehicleType = rs.getString("vehicleTypeName");
+                            maxCapacity = rs.getInt("loadlimitKG");
                             statusLabel = rs.getInt("status") == 1 ? "Active" : "Inactive";
                         } else {
                             error = "Logistics record not found.";
+                        }
+                    }
+                }
+
+                // current load across active orders (exclude completed)
+                String loadSql = "SELECT COALESCE(SUM(od.orderQuantity), 0) AS qty "
+                               + "FROM orders o "
+                               + "INNER JOIN orderdetails od ON od.orderID = o.orderID "
+                               + "INNER JOIN orderstatus os ON os.orderStatusID = o.statusID "
+                               + "WHERE o.logisticID = ? "
+                               + "AND LOWER(os.orderStatusName) NOT IN ('complete','completed','delivered','cancelled')";
+                try (PreparedStatement ps = conn.prepareStatement(loadSql)) {
+                    ps.setInt(1, logisticId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            currentLoad = rs.getInt("qty");
                         }
                     }
                 }
@@ -95,17 +137,31 @@
                 }
 
                 // my orders summary
-                String orderSql = "SELECT o.orderID, o.orderDate, c.name AS clientName, ci.cityName AS deliveryCity, "
+                StringBuilder orderSql = new StringBuilder("SELECT o.orderID, o.orderDate, c.name AS clientName, ci.cityName AS deliveryCity, "
                                 + "o.statusID, "
                                 + "(SELECT SUM(od.orderQuantity) FROM orderdetails od WHERE od.orderID = o.orderID) AS totalQty, "
                                 + "(SELECT SUM(od.orderQuantity * od.orderPrice) FROM orderdetails od WHERE od.orderID = o.orderID) AS totalPrice "
                                 + "FROM orders o "
                                 + "LEFT JOIN clients c ON o.clientID = c.clientID "
                                 + "LEFT JOIN city ci ON o.deliveryCityID = ci.cityID "
-                                + "WHERE o.logisticID = ? "
-                                + "ORDER BY o.orderDate DESC, o.orderID DESC";
-                try (PreparedStatement ps = conn.prepareStatement(orderSql)) {
-                    ps.setInt(1, logisticId);
+                                + "WHERE o.logisticID = ? ");
+                if (filterError == null && startDateFilter != null) {
+                    orderSql.append("AND o.orderDate >= ? ");
+                }
+                if (filterError == null && endDateFilter != null) {
+                    orderSql.append("AND o.orderDate <= ? ");
+                }
+                orderSql.append("ORDER BY o.orderDate DESC, o.orderID DESC");
+
+                try (PreparedStatement ps = conn.prepareStatement(orderSql.toString())) {
+                    int idx = 1;
+                    ps.setInt(idx++, logisticId);
+                    if (filterError == null && startDateFilter != null) {
+                        ps.setDate(idx++, startDateFilter);
+                    }
+                    if (filterError == null && endDateFilter != null) {
+                        ps.setDate(idx++, endDateFilter);
+                    }
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
                             OrderSummary os = new OrderSummary();
@@ -139,6 +195,14 @@
             .orders th, .orders td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
             .orders th { background: #f6f7fb; }
             .muted { color: #6b7280; }
+            .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 12px; }
+            .filters label { display: block; font-weight: 600; margin-bottom: 4px; }
+            .filters input { padding: 6px 8px; border-radius: 8px; border: 1px solid #d1d5db; }
+            .filters .buttons { display: flex; gap: 8px; align-items: flex-end; }
+            .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #e5e7eb; cursor: pointer; }
+            .btn.primary { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+            .btn.secondary { background: #f8fafc; }
+            .error-text { color: #b91c1c; font-weight: 600; margin: 4px 0; }
         </style>
     </head>
     <body>
@@ -150,6 +214,7 @@
                 <h2>Logistics #<%= logisticId %></h2>
                 <p><strong>License Plate:</strong> <%= esc(license) %></p>
                 <p><strong>Vehicle Type:</strong> <%= esc(vehicleType) %></p>
+                <p><strong>Load:</strong> <%= currentLoad %> <%= maxCapacity != null ? "/ " + maxCapacity : "" %></p>
                 <p><strong>Contact Person:</strong> <%= esc(contactPerson) %></p>
                 <p><strong>Contact Number:</strong> <%= esc(contactNumber) %></p>
                 <p><strong>Email:</strong> <%= esc(email) %></p>
@@ -161,6 +226,24 @@
 
             <div class="card orders">
                 <h3>My Orders</h3>
+                <form class="filters" method="get" action="logisticsView.jsp">
+                    <input type="hidden" name="logisticID" value="<%= logisticId %>">
+                    <div>
+                        <label for="startDate">Start date</label>
+                        <input type="date" id="startDate" name="startDate" value="<%= esc(startDateParam) %>">
+                    </div>
+                    <div>
+                        <label for="endDate">End date</label>
+                        <input type="date" id="endDate" name="endDate" value="<%= esc(endDateParam) %>">
+                    </div>
+                    <div class="buttons">
+                        <button type="submit" class="btn primary">Apply filter</button>
+                        <a class="btn secondary" style="text-decoration:none; display:inline-block;" href="logisticsView.jsp?logisticID=<%= logisticId %>">Clear</a>
+                    </div>
+                </form>
+                <% if (filterError != null) { %>
+                    <p class="error-text"><%= esc(filterError) %></p>
+                <% } %>
                 <% if (myOrders.isEmpty()) { %>
                     <p class="muted">No orders claimed yet.</p>
                 <% } else { %>

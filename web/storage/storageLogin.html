@@ -13,13 +13,13 @@
 </head>
 <body>
     <h1>Storage Portal</h1>
-    <p>Enter a storage ID to view details, or jump to list/update pages.</p>
+    <p>Enter a storage ID to manage inventory, or jump to list/update pages.</p>
 
-    <form method="get" action="storageView.jsp">
+    <form method="get" action="storageWarehouse.jsp">
         <label for="storageID">Storage ID</label>
         <input type="number" id="storageID" name="storageID" required>
         <div class="actions">
-            <button type="submit">View Storage</button>
+            <button type="submit">Continue</button>
             <a class="button" href="storageRead.jsp">Read/List</a>
             <a class="button" href="storageAdd.jsp">Add entry</a>
             <a class="button" href="updateStorage.jsp">Update Storage</a>

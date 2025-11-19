@@ -2,6 +2,7 @@
 <%@ page import="java.sql.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="java.math.BigDecimal" %>
+<%@ page import="java.time.*" %>
 <%!
     private String esc(String value) {
         if (value == null) return "";
@@ -24,12 +25,61 @@
 <%
     String error = null;
     List<FleetRow> rows = new ArrayList<>();
+
+    String searchTerm = request.getParameter("search");
+    String startDateParam = request.getParameter("startDate");
+    String endDateParam = request.getParameter("endDate");
+    String filterError = null;
+    Timestamp startTs = null;
+    Timestamp endTs = null;
+
+    try {
+        LocalDate sd = null, ed = null;
+        if (startDateParam != null && !startDateParam.trim().isEmpty()) {
+            sd = LocalDate.parse(startDateParam.trim());
+        }
+        if (endDateParam != null && !endDateParam.trim().isEmpty()) {
+            ed = LocalDate.parse(endDateParam.trim());
+        }
+        if (sd != null && ed != null && sd.isAfter(ed)) {
+            filterError = "Start date cannot be after end date.";
+        } else {
+            LocalTime st = LocalTime.MIN;
+            LocalTime et = LocalTime.MAX;
+            if (sd != null) startTs = Timestamp.valueOf(sd.atTime(st));
+            if (ed != null) endTs = Timestamp.valueOf(ed.atTime(et));
+        }
+    } catch (Exception ex) {
+        filterError = "Invalid date or time format.";
+    }
+
     try {
         Class.forName("com.mysql.cj.jdbc.Driver");
         try (Connection conn = DriverManager.getConnection(
                  "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
                  "root",
                  "p@ssword")) {
+
+            StringBuilder orderJoin = new StringBuilder("LEFT JOIN orders o ON o.logisticID = l.logisticID ");
+            List<Object> params = new ArrayList<>();
+
+            if (filterError == null && startTs != null) {
+                orderJoin.append("AND o.orderDate >= ? ");
+                params.add(startTs);
+            }
+            if (filterError == null && endTs != null) {
+                orderJoin.append("AND o.orderDate <= ? ");
+                params.add(endTs);
+            }
+
+            StringBuilder where = new StringBuilder("WHERE 1=1 ");
+            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+                String like = "%" + searchTerm.trim().toLowerCase() + "%";
+                where.append("AND (LOWER(l.licenseplate) LIKE ? OR LOWER(vt.vehicleTypeName) LIKE ? OR CAST(l.logisticID AS CHAR) LIKE ?) ");
+                params.add(like);
+                params.add(like);
+                params.add(like);
+            }
 
             String sql = ""
                 + "SELECT l.logisticID, l.licenseplate, vt.vehicleTypeName, vt.loadlimitKG, "
@@ -38,24 +88,35 @@
                 + "COALESCE(COUNT(DISTINCT CASE WHEN LOWER(os.orderStatusName) <> 'cancelled' THEN o.orderID END),0) AS shipments "
                 + "FROM Logistics l "
                 + "LEFT JOIN VehicleTypes vt ON l.vehicleTypeID = vt.vehicleTypeID "
-                + "LEFT JOIN orders o ON o.logisticID = l.logisticID "
+                + orderJoin.toString()
                 + "LEFT JOIN orderstatus os ON os.orderStatusID = o.statusID "
                 + "LEFT JOIN orderdetails od ON od.orderID = o.orderID "
+                + where.toString()
                 + "GROUP BY l.logisticID, l.licenseplate, vt.vehicleTypeName, vt.loadlimitKG "
+                + "HAVING shipments > 0 OR income > 0 "
                 + "ORDER BY income DESC, l.logisticID";
 
-            try (PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    FleetRow r = new FleetRow();
-                    r.logisticId = rs.getInt("logisticID");
-                    r.license = rs.getString("licenseplate");
-                    r.vehicleType = rs.getString("vehicleTypeName");
-                    r.capacityKg = (Integer) rs.getObject("loadlimitKG");
-                    r.totalQuantity = rs.getLong("totalQty");
-                    r.freightIncome = rs.getBigDecimal("income");
-                    r.shipments = rs.getLong("shipments");
-                    rows.add(r);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                int idx = 1;
+                for (Object param : params) {
+                    if (param instanceof Timestamp) {
+                        ps.setTimestamp(idx++, (Timestamp)param);
+                    } else {
+                        ps.setString(idx++, param.toString());
+                    }
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        FleetRow r = new FleetRow();
+                        r.logisticId = rs.getInt("logisticID");
+                        r.license = rs.getString("licenseplate");
+                        r.vehicleType = rs.getString("vehicleTypeName");
+                        r.capacityKg = (Integer) rs.getObject("loadlimitKG");
+                        r.totalQuantity = rs.getLong("totalQty");
+                        r.freightIncome = rs.getBigDecimal("income");
+                        r.shipments = rs.getLong("shipments");
+                        rows.add(r);
+                    }
                 }
             }
         }
@@ -97,6 +158,54 @@
         }
         h1 { margin: 0 0 0.25rem 0; font-size: 1.9rem; letter-spacing: -0.02em; }
         p.muted { margin: 0 0 1rem 0; color: var(--muted); }
+        form.filters {
+            display:grid;
+            gap:1.2rem;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            padding:1rem;
+            border:1px solid var(--border);
+            border-radius:18px;
+            background: rgba(0,0,0,0.04);
+            margin: 0 0 1rem 0;
+            align-items: end;
+        }
+        form.filters .field { display:flex; flex-direction:column; gap:0.35rem; }
+        form.filters label { display:block; font-weight:800; font-size:18px; margin-bottom:0.05rem; }
+        form.filters input {
+            width:100%;
+            padding:0.75rem 0.9rem;
+            border-radius:20px;
+            border:1px solid #202020;
+            background:#2f2f32;
+            color:#f8fafc;
+            min-height: 52px;
+            font-size:16px;
+        }
+        form.filters input::placeholder { color:#9ca3af; }
+        .filters .full-row { grid-column: 1 / -1; }
+        form.filters .actions {
+            display:flex;
+            flex-direction:column;
+            gap:0.6rem;
+            align-items:flex-start;
+            padding-top:0.2rem;
+        }
+        form.filters button, form.filters a.button {
+            padding:0.6rem 1.1rem;
+            border-radius:16px;
+            border:1px solid #1d4ed8;
+            background:#2563eb;
+            color:#fff;
+            font-weight:700;
+            cursor:pointer;
+            text-decoration:none;
+            min-height: 46px;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            font-size:16px;
+        }
+        form.filters a.button.secondary { background:#e2e8f0; color:#0f172a; border-color:#cbd5e1; }
         .table {
             width: 100%;
             border-collapse: collapse;
@@ -133,6 +242,40 @@
     <main>
         <h1>Carrier Logistics &amp; Fleet Utilization</h1>
         <p class="muted">Tracks vehicle utilization, freight income, and shipment volume per carrier.</p>
+
+        <% if (filterError != null) { %>
+            <p style="color:#b91c1c;font-weight:700;"><%= esc(filterError) %></p>
+        <% } %>
+
+        <form class="filters" method="get" action="carrierLogisticsReport.jsp">
+            <div class="field">
+                <label for="search">Search (carrier/vehicle/id)</label>
+                <input type="text" id="search" name="search" value="<%= esc(searchTerm) %>" placeholder="e.g. ABC-123, van, 5">
+            </div>
+
+            <div class="field">
+                <label for="startDate">Start date</label>
+                <input type="date" id="startDate" name="startDate" value="<%= esc(startDateParam) %>">
+            </div>
+
+            <div class="field">
+                <label for="endDate">End date</label>
+                <input type="date" id="endDate" name="endDate" value="<%= esc(endDateParam) %>">
+            </div>
+
+            <div class="actions-row">
+                <button type="submit" class="btn-primary">Apply</button>
+
+                <a class="btn-secondary" href="carrierLogisticsReport.jsp">Clear</a>
+
+                <button type="button" class="btn-primary" onclick="window.print()">Print table</button>
+            </div>
+        </form>
+
+
+        <% if ((startDateParam != null && !startDateParam.trim().isEmpty()) || (endDateParam != null && !endDateParam.trim().isEmpty())) { %>
+            <p class="muted" style="margin-bottom:0.8rem;">Range: <%= esc(startDateParam != null ? startDateParam : "") %> to <%= esc(endDateParam != null ? endDateParam : "") %></p>
+        <% } %>
 
         <% if (error != null) { %>
             <p style="color:#b91c1c;font-weight:700;"><%= esc(error) %></p>

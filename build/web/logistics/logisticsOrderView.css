@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; max-width: 1000px; margin: 32px auto; }
+h2 { margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+th { background: #f6f7fb; }
+.muted { color: #6b7280; }
+.actions form { display: inline; }
+.btn { padding: 6px 10px; border-radius: 6px; border: 1px solid #222; background: #2563eb; color:#fff; cursor:pointer; }
+.btn.secondary { background:#f3f4f6; color:#111; }
