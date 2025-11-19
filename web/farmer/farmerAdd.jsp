@@ -1,15 +1,118 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="farmer.addFarmer" %>
 <%@ page import="java.sql.*" %>
-<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>Add Farmer</title>
+
+    <style>
+        :root {
+            --background: #f2f7ff;
+            --foreground: #1e1e2f;
+            --accent: #4a6cf7;
+            --accent-hover: #3d58c8;
+            --card: #ffffff;
+            --border: #dcdcec;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+
+        header {
+            background: var(--card);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.7rem;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.4rem;
+            text-decoration: none;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%; /* fill container naturally */
+            padding: 0.6rem;
+            margin-top: 0.3rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical; /* only vertical resizing */
+        }
+
+        button {
+            padding: 0.7rem 1.2rem;
+            margin-top: 1rem;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 8px;
+            background: #e8efff;
+            font-weight: 600;
+        }
+    </style>
+
 </head>
+
 <body>
 
+
+<div class="container">
+    <div style="display:flex; align-items:center; gap:1rem;">
+        <a href="farmerAdminView.html" class="back-btn">&lt;</a>
+        <h1>Add Farmer</h1>
+    </div>
+    <br>
 <%
     String message = "";
     String action = request.getParameter("action");
@@ -17,59 +120,39 @@
     String selectedCityID   = request.getParameter("cityID");
 
     if ("save".equals(action)) {
-        List<String> missing = new ArrayList<>();
-        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
-        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
-        String nameVal = request.getParameter("name");
-        String contactVal = request.getParameter("contactNumber");
-        String emailVal = request.getParameter("email");
-        String addressVal = request.getParameter("address");
+        try {
+            addFarmer farmer = new addFarmer();
 
-        if (regionVal.isEmpty()) missing.add("Region");
-        if (cityVal.isEmpty()) missing.add("City");
-        if (nameVal == null || nameVal.trim().isEmpty()) missing.add("Farmer name");
-        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
-        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
-        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
+            farmer.cityID        = Integer.parseInt(selectedCityID);
+            farmer.name          = request.getParameter("name");
+            farmer.contactNumber = request.getParameter("contactNumber");
+            farmer.email         = request.getParameter("email");
+            farmer.address       = request.getParameter("address");
 
-        if (!missing.isEmpty()) {
-            message = "Please provide: " + String.join(", ", missing);
-        } else {
-            try {
-                addFarmer farmer = new addFarmer();
+            int result = farmer.register_farmer();
 
-                farmer.cityID        = Integer.parseInt(cityVal);
-                farmer.name          = nameVal.trim();
-                farmer.contactNumber = contactVal.trim();
-                farmer.email         = emailVal.trim();
-                farmer.address       = addressVal.trim();
-
-                int result = farmer.register_farmer();
-
-                if (result > 0) {
-                    message = "Farmer registered successfully!";
-                } else {
-                    message = "Farmer registration failed. Please check your input or database.";
-                }
-
-            } catch (Exception e) {
-                message = "Error: " + e.getMessage();
+            if (result > 0) {
+                message = "Farmer registered successfully!";
+            } else {
+                message = "Farmer registration failed. Please check your input or database.";
             }
+
+        } catch (Exception e) {
+            message = "Error: " + e.getMessage();
         }
     }
 %>
 
-<h1>Add New Farmer</h1>
-
 <% if (message != null && !message.isEmpty()) { %>
-    <p><strong><%= message %></strong></p>
+    <div class="message"><%= message %></div>
 <% } %>
+
 
 <form method="post" action="farmerAdd.jsp">
 
     <!-- Region dropdown -->
-    <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
+    <label for="regionID">Region</label>
+    <select id="regionID" name="regionID" onchange="this.form.submit()">
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -94,16 +177,16 @@
                 }
             } catch (Exception e) {
         %>
-                <option disabled>Error loading regions</option>
+            <option disabled>Error loading regions</option>
         <%
             }
         %>
     </select>
     <br><br>
-    
 
 
-    <label for="cityID">City:</label><br>
+    <!-- City dropdown -->
+    <label for="cityID">City</label>
     <select id="cityID" name="cityID" required>
         <%
             try {
@@ -139,28 +222,38 @@
                 }
             } catch (Exception e) {
         %>
-                <option disabled>Error loading cities</option>
+            <option disabled>Error loading cities</option>
         <%
             }
         %>
     </select>
     <br><br>
 
-    <label for="name">Farmer Name:</label><br>
-    <input type="text" id="name" name="name" required><br><br>
 
-    <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
+    <label for="name">Farmer Name</label>
+    <input type="text" id="name" name="name" required>
 
-    <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email" required><br><br>
+    <br><br>
 
-    <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
+    <label for="contactNumber">Contact Number</label>
+    <input type="text" id="contactNumber" name="contactNumber">
 
-    <!-- 🔹 Save button (action = save) -->
+    <br><br>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email">
+
+    <br><br>
+
+    <label for="address">Address</label>
+    <textarea id="address" name="address" rows="3"></textarea>
+
+    <br><br>
+
     <button type="submit" name="action" value="save">Save Farmer</button>
 </form>
+
+</div>
 
 </body>
 </html>

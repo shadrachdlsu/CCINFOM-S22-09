@@ -271,7 +271,28 @@
     </head>
     <body>
         <main>
-            <h1>Client Checkout</h1>
+            
+            <%
+                String backHref = "clientView.jsp" + (clientId != null ? "?clientID=" + clientId : "");
+            %>
+            
+            <div class="actions" style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                    <a class="back" href="<%= backHref %>"style="
+                        display:inline-block;
+                        padding:0.6rem 1rem;
+                        border:none;
+                        border-radius:8px;
+                        background:var(--accent);
+                        color:#fff;
+                        font-weight:700;
+                        font-size:1.4rem;
+                        cursor:pointer;
+                        text-decoration:none;
+                    ">&lt;</a>
+
+                <h1 style="margin:0;">Client Checkout</h1>
+            </div>
+                        
             <p>Review the crops you selected.</p>
 
             <% if (error != null) { %>
@@ -490,10 +511,13 @@
                 <% } %>
             <% } %>
 
+            <!--
             <%
-                String backHref = "clientView.jsp" + (clientId != null ? "?clientID=" + clientId : "");
+                //String backHref = "clientView.jsp" + (clientId != null ? "?clientID=" + clientId : "");
             %>
             <a class="back" href="<%= backHref %>">Back to crops</a>
+            -->
+            
         </main>
     </body>
 </html>

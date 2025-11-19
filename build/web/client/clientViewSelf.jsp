@@ -241,19 +241,42 @@
                 body { padding: 1.5rem; }
                 main { padding: 2rem 1.75rem; }
                 dl { grid-template-columns: 1fr; gap: 0.25rem; }
-                dt { color: var(--text); opacity: 0.8; }
+                dt { color: var(--text); opacity: 0.9; }
             }
         </style>
     </head>
     <body>
         <main>
-            <h1>My Client Profile</h1>
+            
+            <div class="actions" style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                    <a class="link-button secondary" href="clientView.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>"style="
+                        display:inline-block;
+                        padding:0.6rem 1rem;
+                        border:none;
+                        border-radius:8px;
+                        background:var(--accent);
+                        color:#fff;
+                        font-weight:700;
+                        font-size:1.4rem;
+                        cursor:pointer;
+                        text-decoration:none;
+                    ">&lt;</a>
+
+                <h1 style="margin:0;">My Client Profile</h1>
+            </div>
             <p class="muted">Showing your profile.</p>
+            
             <div class="actions">
                 <a class="link-button" href="clientOrders.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">View orders</a>
-                <a class="link-button secondary" href="clientView.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">Back to crops</a>
             </div>
-
+            
+            <!--
+                <div class="actions">
+                    <a class="link-button" href="clientOrders.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">View orders</a>
+                    <<a class="link-button secondary" href="clientView.jsp?<%= clientId != null ? "clientID=" + clientId : "" %>">Back to crops</a>
+                </div>
+            -->
+            
             <% if (hasRecord) { %>
                 <section class="record-card">
                     <dl>

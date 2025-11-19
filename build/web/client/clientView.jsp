@@ -206,7 +206,24 @@
     </head>
     <body>
         <main>
-            <h1>Available crops</h1>
+            
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <a href="clientLogin.html" style="
+                    display:inline-block;
+                    padding:0.6rem 1rem;
+                    border:none;
+                    border-radius:8px;
+                    background:var(--accent);
+                    color:#fff;
+                    font-weight:700;
+                    font-size:1.4rem;
+                    cursor:pointer;
+                    text-decoration:none;
+                ">&lt;</a>
+
+                <h1 style="margin:0;">Available Crops</h1>
+            </div>
+            
             <p style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
                 <% if (clientName != null) { %>
                     <span>Welcome, <strong><%= esc(clientName) %></strong> (ID: <%= clientId %>)</span>

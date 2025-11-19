@@ -1,15 +1,113 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="client.addClient" %>
 <%@ page import="java.sql.*" %>
-<%@ page import="java.util.*" %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>Add Client</title>
+
+    <style>
+        :root {
+            --background: #f5f7fa;
+            --card: #ffffff;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --text: #111827;
+            --border: #e5e7eb;
+            --radius: 10px;
+            --shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 40px;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        h1 {
+            margin: 0 0 1.5rem 0;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: white;
+            font-weight: 900;
+            font-size: 1.4rem;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .container {
+            max-width: 900px;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            margin-top: 4px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            font-size: 1rem;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        .msg {
+            padding: 10px;
+            background: #dbeafe;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.2rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
 
+<div class="container">
+
+<div class="header-row">
+    <a href="clientAdminView.html" class="back-btn">&lt;</a>
+    <h1>Add Client</h1>
+</div>
+    
 <%
     String message = "";
     String action = request.getParameter("action");
@@ -18,61 +116,37 @@
     String selectedClientTypeID = request.getParameter("clientTypeID");
 
     if ("save".equals(action)) {
-        List<String> missing = new ArrayList<>();
-        String clientTypeVal = selectedClientTypeID != null ? selectedClientTypeID.trim() : "";
-        String regionVal = selectedRegionID != null ? selectedRegionID.trim() : "";
-        String cityVal = selectedCityID != null ? selectedCityID.trim() : "";
-        String nameVal = request.getParameter("name");
-        String contactVal = request.getParameter("contactNumber");
-        String emailVal = request.getParameter("email");
-        String addressVal = request.getParameter("address");
+        try {
+            addClient client = new addClient();
 
-        if (clientTypeVal.isEmpty()) missing.add("Client type");
-        if (regionVal.isEmpty()) missing.add("Region");
-        if (cityVal.isEmpty()) missing.add("City");
-        if (nameVal == null || nameVal.trim().isEmpty()) missing.add("Client name");
-        if (contactVal == null || contactVal.trim().isEmpty()) missing.add("Contact number");
-        if (emailVal == null || emailVal.trim().isEmpty()) missing.add("Email");
-        if (addressVal == null || addressVal.trim().isEmpty()) missing.add("Address");
+            client.clientTypeID  = Integer.parseInt(selectedClientTypeID);
+            client.cityID        = Integer.parseInt(selectedCityID);
+            client.name          = request.getParameter("name");
+            client.contactNumber = request.getParameter("contactNumber");
+            client.email         = request.getParameter("email");
+            client.address       = request.getParameter("address");
 
-        if (!missing.isEmpty()) {
-            message = "Please provide: " + String.join(", ", missing);
-        } else {
-            try {
-                addClient client = new addClient();
+            int result = client.register_client();
 
-                client.clientTypeID  = Integer.parseInt(clientTypeVal);
-                client.cityID        = Integer.parseInt(cityVal);
-                client.name          = nameVal.trim();
-                client.contactNumber = contactVal.trim();
-                client.email         = emailVal.trim();
-                client.address       = addressVal.trim();
-
-                int result = client.register_client();
-
-                if (result > 0) {
-                    message = "Client registered successfully!";
-                } else {
-                    message = "Client registration failed. Please check your input or database.";
-                }
-
-            } catch (Exception e) {
-                message = "Error: " + e.getMessage();
+            if (result > 0) {
+                message = "Client registered successfully!";
+            } else {
+                message = "Client registration failed. Please check your input or database.";
             }
+
+        } catch (Exception e) {
+            message = "Error: " + e.getMessage();
         }
     }
 %>
 
-<h1>Add New Client</h1>
-
 <% if (message != null && !message.isEmpty()) { %>
-    <p><strong><%= message %></strong></p>
+    <div class="msg"><%= message %></div>
 <% } %>
 
 <form method="post" action="clientAdd.jsp">
 
-    <!-- Client Type dropdown -->
-    <label for="clientTypeID">Client Type:</label><br>
+    <label for="clientTypeID">Client Type:</label>
     <select id="clientTypeID" name="clientTypeID" required>
         <%
             try {
@@ -104,9 +178,9 @@
         %>
     </select>
     <br><br>
-    <!-- Region dropdown -->
-    <label for="regionID">Region:</label><br>
-    <select id="regionID" name="regionID" onchange="this.form.submit()" required>
+
+    <label for="regionID">Region:</label>
+    <select id="regionID" name="regionID" onchange="this.form.submit()">
         <%
             try {
                 String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
@@ -137,10 +211,8 @@
         %>
     </select>
     <br><br>
-    
 
-
-    <label for="cityID">City:</label><br>
+    <label for="cityID">City:</label>
     <select id="cityID" name="cityID" required>
         <%
             try {
@@ -183,21 +255,25 @@
     </select>
     <br><br>
 
-    <label for="name">Client Name:</label><br>
-    <input type="text" id="name" name="name" required><br><br>
+    <label for="name">Client Name:</label>
+    <input type="text" id="name" name="name" required>
+    <br><br>
 
-    <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
+    <label for="contactNumber">Contact Number:</label>
+    <input type="text" id="contactNumber" name="contactNumber">
+    <br><br>
 
-    <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email" required><br><br>
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email">
+    <br><br>
 
-    <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
+    <label for="address">Address:</label>
+    <textarea id="address" name="address" rows="3"></textarea>
+    <br><br>
 
-    <!-- 🔹 Save button (action = save) -->
     <button type="submit" name="action" value="save">Save Client</button>
 </form>
 
+</div>
 </body>
 </html>
