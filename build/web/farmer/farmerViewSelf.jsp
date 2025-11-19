@@ -244,7 +244,22 @@
     </head>
     <body>
         <main>
-            <h1>My Farmer Profile</h1>
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+                <a href="../index.html" style="
+                    display:inline-flex;
+                    align-items:center;
+                    justify-content:center;
+                    width:42px;
+                    height:42px;
+                    border-radius:10px;
+                    background:#2563eb;
+                    color:#fff;
+                    text-decoration:none;
+                    font-weight:700;
+                    font-size:1.3rem;
+                ">&lt;</a>
+                <h1 style="margin:0;">My Farmer Profile</h1>
+            </div>
             <p class="muted">Showing your profile.</p>
             <div class="actions">
                 <a class="link-button" href="farmerView.jsp?<%= farmerId != null ? "farmerID=" + farmerId : "" %>">View orders</a>
