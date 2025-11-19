@@ -363,7 +363,22 @@
     </head>
     <body>
         <main>
-            <h1>Available crops</h1>
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+                <a href="../index.html" style="
+                    display:inline-flex;
+                    align-items:center;
+                    justify-content:center;
+                    width:42px;
+                    height:42px;
+                    border-radius:10px;
+                    background:#2563eb;
+                    color:#fff;
+                    text-decoration:none;
+                    font-weight:700;
+                    font-size:1.3rem;
+                ">&lt;</a>
+                <h1 style="margin:0;">Available crops</h1>
+            </div>
             <p style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
                 <% if (farmerName != null) { %>
                     <span>Welcome, <strong><%= esc(farmerName) %></strong> (ID: <%= farmerId %>)</span>
