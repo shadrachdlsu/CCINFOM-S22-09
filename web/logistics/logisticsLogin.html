@@ -1,68 +1,153 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Logistics Login</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; padding: 16px; }
-        label { display: block; margin-top: 12px; }
-        input { width: 100%; padding: 8px; margin-top: 4px; }
-        .actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-        button, a.button { padding: 8px 12px; border: 1px solid #444; background: #f2f2f2; text-decoration: none; color: #111; cursor: pointer; }
-    </style>
-</head>
-<body>
-    <h1>Logistics Portal</h1>
-    <p>Enter your logistics ID and password to continue.</p>
-
-    <form id="logisticsLoginForm" onsubmit="event.preventDefault(); doLogin();">
-        <label for="logisticID">Logistics ID</label>
-        <input type="number" id="logisticID" name="logisticID" required>
-
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required placeholder="pass">
-
-        <div class="actions">
-            <button type="submit">Continue</button>
-            <a class="button" href="logisticsAdminView.html">AdminView</a>
-        </div>
-        <p id="error" style="color:#b91c1c; display:none; margin-top:8px;"></p>
-    </form>
-</body>
-<script>
-function doLogin() {
-    const id = document.getElementById('logisticID').value.trim();
-    const pw = document.getElementById('password').value.trim();
-    const err = document.getElementById('error');
-    err.style.display = 'none';
-    if (!id) {
-        err.textContent = 'Logistics ID is required.';
-        err.style.display = 'block';
-        return;
-    }
-    if (pw !== 'pass') {
-        err.textContent = 'Password is incorrect.';
-        err.style.display = 'block';
-        return;
-    }
-    fetch(`logisticsValidate.jsp?logisticID=${encodeURIComponent(id)}`, { headers: { 'Accept': 'application/json' }})
-        .then(r => {
-            if (!r.ok) throw new Error('Server error');
-            return r.json();
-        })
-        .then(data => {
-            if (data.valid) {
-                window.location.href = `logisticsOrderView.jsp?logisticID=${encodeURIComponent(id)}`;
-            } else {
-                err.textContent = data.error || 'Logistics ID is invalid or inactive.';
-                err.style.display = 'block';
+    <head>
+        <meta charset="UTF-8">
+        <title>Logistics Login</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            :root {
+                font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                color-scheme: light dark;
+                --surface: rgba(255, 255, 255, 0.9);
+                --text: #111827;
+                --muted: #6b7280;
+                --accent: #2563eb;
+                --accent-soft: rgba(37, 99, 235, 0.12);
+                --border: rgba(15, 23, 42, 0.08);
             }
-        })
-        .catch(() => {
-            err.textContent = 'Unable to verify logistics ID. Please try again.';
-            err.style.display = 'block';
-        });
-}
-</script>
-</body>
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --surface: rgba(17, 24, 39, 0.9);
+                    --text: #f3f4f6;
+                    --muted: #9ca3af;
+                    --border: rgba(255, 255, 255, 0.12);
+                }
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+                background: radial-gradient(circle at top, #eef2ff, #f8fafc);
+                color: var(--text);
+            }
+
+            main {
+                width: min(420px, 100%);
+                background: var(--surface);
+                border-radius: 20px;
+                padding: 2.5rem 2rem;
+                box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
+                border: 1px solid var(--border);
+            }
+
+            h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+            p { margin: 0.4rem 0 1.2rem; color: var(--muted); }
+
+            label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+
+            input {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 0.75rem 0.9rem;
+                font-size: 1rem;
+            }
+
+            .actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+
+            button, a.button {
+                flex: 1;
+                border-radius: 999px;
+                padding: 0.75rem 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: none;
+                text-align: center;
+                border: none;
+            }
+
+            button.primary { background: var(--accent); color: #fff; box-shadow: 0 12px 24px var(--accent-soft); }
+            a.button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+            .error { margin-top: 0.75rem; color: #b91c1c; font-size: 0.95rem; display: none; }
+
+            @media (max-width: 520px) {
+                body { padding: 1.5rem; }
+                main { padding: 2rem 1.5rem; }
+                .actions { flex-direction: column; }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Logistics Portal</h1>
+            <p>Enter your logistics ID and password to continue.</p>
+
+            <form id="logisticsLoginForm" onsubmit="event.preventDefault(); doLogin();">
+                <label for="logisticID">Logistics ID</label>
+                <input type="number" id="logisticID" name="logisticID" required>
+
+                <label for="password" style="margin-top:1rem;">Password</label>
+                <input type="password" id="password" name="password" required placeholder="pass">
+
+                <p class="error" id="error"></p>
+
+                <div class="actions">
+                    <button type="submit" class="primary">Continue</button>
+                    <a class="button ghost" href="logisticsAdminView.html">Admin View</a>
+                </div>
+            </form>
+        </main>
+
+        <script>
+            function doLogin() {
+                const id = document.getElementById('logisticID').value.trim();
+                const pw = document.getElementById('password').value.trim();
+                const err = document.getElementById('error');
+                err.style.display = 'none';
+                if (!id) {
+                    err.textContent = 'Logistics ID is required.';
+                    err.style.display = 'block';
+                    return;
+                }
+                if (pw !== 'pass') {
+                    err.textContent = 'Password is incorrect.';
+                    err.style.display = 'block';
+                    return;
+                }
+                fetch(`logisticsValidate.jsp?logisticID=${encodeURIComponent(id)}`, { headers: { 'Accept': 'application/json' }})
+                    .then(r => {
+                        if (!r.ok) throw new Error('Server error');
+                        return r.json();
+                    })
+                    .then(data => {
+                        if (data.valid) {
+                            window.location.href = `logisticsOrderView.jsp?logisticID=${encodeURIComponent(id)}`;
+                        } else {
+                            err.textContent = data.error || 'Logistics ID is invalid or inactive.';
+                            err.style.display = 'block';
+                        }
+                    })
+                    .catch(() => {
+                        err.textContent = 'Unable to verify logistics ID. Please try again.';
+                        err.style.display = 'block';
+                    });
+            }
+
+            // Allow Enter key to submit like farmer page
+            (function () {
+                const idInput = document.getElementById('logisticID');
+                const pwInput = document.getElementById('password');
+                idInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doLogin(); } });
+                pwInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doLogin(); } });
+            })();
+        </script>
+    </body>
 </html>
