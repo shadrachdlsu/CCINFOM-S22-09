@@ -3,12 +3,102 @@
 <%@ page import="java.sql.*" %>
 <%@ page import="java.util.*" %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Add Storage</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --background: #f5f7fb;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #6b7280;
+            --accent: #2563eb;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 22px 60px rgba(15, 23, 42, 0.15);
+        }
+        body {
+            margin:0;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            padding:2.5rem 1.5rem;
+            background:var(--background);
+            font-family:"Segoe UI", system-ui, sans-serif;
+            color:var(--text);
+        }
+        .card {
+            width:min(920px,100%);
+            background:var(--card);
+            border-radius:24px;
+            padding:2.4rem;
+            box-shadow:var(--shadow);
+            border:1px solid var(--border);
+        }
+        .header {
+            display:flex;
+            align-items:center;
+            gap:1rem;
+            margin-bottom:1.5rem;
+        }
+        .back {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            width:46px;
+            height:46px;
+            border-radius:12px;
+            background:var(--accent);
+            color:#fff;
+            font-size:1.5rem;
+            text-decoration:none;
+            font-weight:700;
+        }
+        h1 { margin:0; }
+        label {
+            display:block;
+            font-weight:600;
+            margin-top:1rem;
+        }
+        input, select, textarea {
+            width:100%;
+            border-radius:var(--radius);
+            border:1px solid var(--border);
+            padding:0.7rem 0.9rem;
+            margin-top:0.35rem;
+            font-size:1rem;
+        }
+        textarea { resize:vertical; }
+        button {
+            margin-top:1.5rem;
+            border:none;
+            border-radius:var(--radius);
+            background:var(--accent);
+            color:#fff;
+            padding:0.9rem 1.5rem;
+            font-weight:600;
+            cursor:pointer;
+        }
+        .message {
+            margin-bottom:1rem;
+            padding:0.9rem 1rem;
+            border-radius:var(--radius);
+            border-left:4px solid var(--accent);
+            background:#dbeafe;
+        }
+    </style>
 </head>
 <body>
+<div class="card">
+    <div class="header">
+        <a class="back" href="storageRead.jsp">&lt;</a>
+        <div>
+            <h1>Add storage</h1>
+            <p style="margin:0; color:var(--muted);">Register a new storage partner for the network.</p>
+        </div>
+    </div>
 <%
     String message = "";
     String action = request.getParameter("action");
@@ -47,82 +137,67 @@
 
                 int result = storage.register_storage();
                 message = (result > 0) ? "Storage registered successfully!" :
-                                         "Storage registration failed. Please check your input or database.";
+                                         "Storage registration failed. Please check your input.";
             } catch (Exception e) {
                 message = "Error: " + e.getMessage();
             }
         }
     }
 %>
-
-<h1>Add New Storage</h1>
-
 <% if (message != null && !message.isEmpty()) { %>
-    <p><strong><%= message %></strong></p>
+    <div class="message"><%= message %></div>
 <% } %>
 
 <form method="post" action="storageAdd.jsp">
-    <label for="regionID">Region:</label><br>
+    <label for="regionID">Region</label>
     <select id="regionID" name="regionID" onchange="this.form.submit()" required>
         <%
             try {
-                String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
-                String user = "root";
-                String password = "p@ssword";
-
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                try (Connection conn = DriverManager.getConnection(url, user, password);
-                     PreparedStatement ps = conn.prepareStatement(
-                         "SELECT regionID, regionName FROM Region ORDER BY regionName");
+                try (Connection conn = DriverManager.getConnection(
+                         "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
+                         "root","p@ssword");
+                     PreparedStatement ps = conn.prepareStatement("SELECT regionID, regionName FROM Region ORDER BY regionName");
                      ResultSet rs = ps.executeQuery()) {
-
                     while (rs.next()) {
                         int rid = rs.getInt("regionID");
                         String regionName = rs.getString("regionName");
-                        boolean sel = (selectedRegionID != null &&
-                                       selectedRegionID.equals(String.valueOf(rid)));
+                        boolean sel = (selectedRegionID != null && selectedRegionID.equals(String.valueOf(rid)));
         %>
-                        <option value="<%= rid %>" <%= sel ? "selected" : "" %>><%= regionName %></option>
+            <option value="<%= rid %>" <%= sel ? "selected" : "" %>><%= regionName %></option>
         <%
                     }
                 }
             } catch (Exception e) {
         %>
-                <option disabled>Error loading regions</option>
+            <option disabled>Error loading regions</option>
         <%
             }
         %>
     </select>
-    <br><br>
 
-    <label for="cityID">City:</label><br>
+    <label for="cityID">City</label>
     <select id="cityID" name="cityID" required>
         <%
             try {
-                String url = "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC";
-                String user = "root";
-                String password = "p@ssword";
-
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                try (Connection conn = DriverManager.getConnection(url, user, password)) {
+                try (Connection conn = DriverManager.getConnection(
+                         "jdbc:mysql://localhost:3306/project_ccinfom?useTimezone=true&serverTimezone=UTC",
+                         "root","p@ssword")) {
                     PreparedStatement ps;
                     if (selectedRegionID != null && !selectedRegionID.isEmpty()) {
-                        ps = conn.prepareStatement(
-                            "SELECT cityID, cityName FROM City WHERE regionID = ? ORDER BY cityName");
+                        ps = conn.prepareStatement("SELECT cityID, cityName FROM City WHERE regionID = ? ORDER BY cityName");
                         ps.setInt(1, Integer.parseInt(selectedRegionID));
                     } else {
-                        ps = conn.prepareStatement(
-                            "SELECT cityID, cityName FROM City ORDER BY cityName");
+                        ps = conn.prepareStatement("SELECT cityID, cityName FROM City ORDER BY cityName");
                     }
-
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
                             int cid = rs.getInt("cityID");
                             String cityName = rs.getString("cityName");
-                            boolean sel = (selectedCityID != null &&
-                                           selectedCityID.equals(String.valueOf(cid)));
+                            boolean sel = (selectedCityID != null && selectedCityID.equals(String.valueOf(cid)));
         %>
-                            <option value="<%= cid %>" <%= sel ? "selected" : "" %>><%= cityName %></option>
+            <option value="<%= cid %>" <%= sel ? "selected" : "" %>><%= cityName %></option>
         <%
                         }
                     }
@@ -130,30 +205,29 @@
                 }
             } catch (Exception e) {
         %>
-                <option disabled>Error loading cities</option>
+            <option disabled>Error loading cities</option>
         <%
             }
         %>
     </select>
-    <br><br>
 
-    <label for="companyName">Company Name:</label><br>
-    <input type="text" id="companyName" name="companyName" required><br><br>
+    <label for="companyName">Company name</label>
+    <input type="text" id="companyName" name="companyName" required>
 
-    <label for="contactPerson">Contact Person:</label><br>
-    <input type="text" id="contactPerson" name="contactPerson" required><br><br>
+    <label for="contactPerson">Contact person</label>
+    <input type="text" id="contactPerson" name="contactPerson" required>
 
-    <label for="contactNumber">Contact Number:</label><br>
-    <input type="text" id="contactNumber" name="contactNumber" required><br><br>
+    <label for="contactNumber">Contact number</label>
+    <input type="text" id="contactNumber" name="contactNumber" required>
 
-    <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email" required><br><br>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
 
-    <label for="address">Address:</label><br>
-    <textarea id="address" name="address" rows="3" cols="30" required></textarea><br><br>
+    <label for="address">Address</label>
+    <textarea id="address" name="address" rows="3" required></textarea>
 
-    <button type="submit" name="action" value="save">Save Storage</button>
+    <button type="submit" name="action" value="save">Save storage</button>
 </form>
-
+</div>
 </body>
 </html>

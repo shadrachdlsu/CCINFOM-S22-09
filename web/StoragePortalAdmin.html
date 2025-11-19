@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Storage Portal Login</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            :root {
+                font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+                color-scheme: light dark;
+                --surface: rgba(255, 255, 255, 0.9);
+                --text: #111827;
+                --muted: #6b7280;
+                --accent: #2563eb;
+                --accent-soft: rgba(37, 99, 235, 0.12);
+                --border: rgba(15, 23, 42, 0.08);
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --surface: rgba(17, 24, 39, 0.92);
+                    --text: #f3f4f6;
+                    --muted: #9ca3af;
+                    --border: rgba(255,255,255,0.12);
+                }
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+                background: radial-gradient(circle at top, #eef2ff, #f8fafc);
+                color: var(--text);
+            }
+
+            main {
+                width: min(460px, 100%);
+                background: var(--surface);
+                border-radius: 20px;
+                padding: 2.4rem 2rem;
+                box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
+                border: 1px solid var(--border);
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.6rem;
+                letter-spacing: -0.02em;
+            }
+
+            p {
+                margin: 0.35rem 0 1.5rem;
+                color: var(--muted);
+            }
+
+            label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.3rem;
+            }
+
+            input {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 0.75rem 0.9rem;
+                font-size: 1rem;
+            }
+
+            .note {
+                margin-top: 0.4rem;
+                font-size: 0.9rem;
+                color: var(--muted);
+            }
+
+            .buttons {
+                display: flex;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+                margin-top: 1.4rem;
+            }
+
+            button,
+            a.button {
+                flex: 1;
+                min-width: 150px;
+                text-align: center;
+                border-radius: 999px;
+                padding: 0.75rem 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                border: none;
+                text-decoration: none;
+                transition: transform 150ms ease, box-shadow 150ms ease;
+            }
+
+            button.primary {
+                background: var(--accent);
+                color: #fff;
+                box-shadow: 0 12px 24px var(--accent-soft);
+            }
+
+            a.button {
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--text);
+            }
+
+            button:active,
+            a.button:active {
+                transform: translateY(1px);
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <a href="../index.html" style="
+                    display:inline-block;
+                    padding:0.55rem 0.95rem;
+                    border:none;
+                    border-radius:10px;
+                    background:var(--accent);
+                    color:#fff;
+                    font-weight:700;
+                    font-size:1.3rem;
+                    text-decoration:none;
+                ">&lt;</a>
+                <h1>Storage Portal</h1>
+            </div>
+            <p>Manage storage records or jump to the admin tools. Use your assigned ID and portal password.</p>
+
+            <form method="get" action="storageWarehouse.jsp">
+                <label for="storageID">Storage ID</label>
+                <input type="number" id="storageID" name="storageID" placeholder="e.g. 2003" required>
+                <label for="storagePass" style="margin-top:1rem;">Portal password</label>
+                <input type="password" id="storagePass" name="storagePass" placeholder="••••••••">
+                <p class="note">Password is for UI validation only. Actual access is enforced server-side.</p>
+
+                <div class="buttons">
+                    <button type="submit" class="primary">Enter storage workspace</button>
+                </div>
+            </form>
+
+            <div class="buttons" style="margin-top:1rem;">
+                <a class="button" href="storageRead.jsp">Storage directory</a>
+                <a class="button" href="storageAdd.jsp">Add storage</a>
+                <a class="button" href="updateStorage.jsp">Update storage</a>
+            </div>
+        </main>
+    </body>
+</html>
